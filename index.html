@@ -13,14 +13,14 @@
   --primary:#4f46e5; --primary-ink:#ffffff; --primary-soft:#eef0ff; --ok:#059669; --ok-soft:#e7f8f1;
   --warn:#b45309; --warn-soft:#fff6e5; --danger:#dc2626; --danger-soft:#fdecec;
   --thumb-bg:#e9ecf3; --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.06);
-  --radius:12px; --thumb:150px;
+  --radius:12px; --thumb:150px; --tint:14%;
   color-scheme:light;
 }
 :root[data-theme="dark"]{
   --bg:#0e1117; --surface:#161b25; --surface-2:#1d2330; --border:#2a3242; --text:#e6e9f0; --muted:#98a2b3;
   --primary:#8b8cf8; --primary-ink:#11131a; --primary-soft:#24264a; --ok:#34d399; --ok-soft:#10301f;
   --warn:#fbbf24; --warn-soft:#3a2c0c; --danger:#f87171; --danger-soft:#3b1a1a;
-  --thumb-bg:#0b0e14; --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3);
+  --thumb-bg:#0b0e14; --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3); --tint:22%;
   color-scheme:dark;
 }
 @media (prefers-color-scheme: dark){
@@ -28,7 +28,7 @@
     --bg:#0e1117; --surface:#161b25; --surface-2:#1d2330; --border:#2a3242; --text:#e6e9f0; --muted:#98a2b3;
     --primary:#8b8cf8; --primary-ink:#11131a; --primary-soft:#24264a; --ok:#34d399; --ok-soft:#10301f;
     --warn:#fbbf24; --warn-soft:#3a2c0c; --danger:#f87171; --danger-soft:#3b1a1a;
-    --thumb-bg:#0b0e14; --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3);
+    --thumb-bg:#0b0e14; --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3); --tint:22%;
     color-scheme:dark;
   }
 }
@@ -92,7 +92,7 @@ label.check input{width:18px;height:18px;accent-color:var(--primary)}
 
 /* file list */
 .file-list{list-style:none;margin:0;padding:0 8px 8px;display:flex;flex-direction:column;gap:6px}
-.file-item{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--border);border-radius:10px;background:var(--surface);position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.file-item{--c:var(--border);display:flex;align-items:center;gap:8px;padding:8px;border:1px solid color-mix(in srgb,var(--c) 45%,var(--surface));border-left:5px solid var(--c);border-radius:10px;background:color-mix(in srgb,var(--c) var(--tint),var(--surface));position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .file-item .grip{cursor:grab;color:var(--muted);display:grid;place-items:center}
 .file-item .dot{width:10px;height:10px;border-radius:50%;flex:none}
 .file-item .info{flex:1;min-width:0}
@@ -114,11 +114,13 @@ label.check input{width:18px;height:18px;accent-color:var(--primary)}
 .toolbar{position:sticky;top:64px;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
 .toolbar .group{display:flex;gap:6px;align-items:center}
 .toolbar .sep{width:1px;height:26px;background:var(--border)}
-.toolbar .status{font-size:13px;color:var(--muted);margin-right:auto;min-width:120px}
+.toolbar .status{font-size:13px;color:var(--muted);margin-right:auto;flex:1 1 0;min-width:90px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toolbar.files-mode .pg-only{display:none}
 .toolbar .status b{color:var(--text)}
 .toolbar select{width:auto;min-height:36px}
+#selMenu{max-width:104px}
 .zoom{display:flex;align-items:center;gap:6px;color:var(--muted)}
-.zoom input{width:90px}
+.zoom input{width:72px}
 
 /* drop zone */
 .dropzone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:56px 20px;border:2px dashed var(--border);border-radius:18px;background:var(--surface);cursor:pointer;transition:border-color .2s,background .2s}
@@ -133,8 +135,8 @@ label.check input{width:18px;height:18px;accent-color:var(--primary)}
 
 /* page grid */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--thumb),1fr));gap:16px;align-items:start;user-select:none;-webkit-user-select:none}
-.card{position:relative;border-radius:12px;padding:8px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);cursor:pointer;touch-action:pan-y;-webkit-touch-callout:none;transition:box-shadow .15s,border-color .15s,opacity .15s}
-.card:hover{border-color:color-mix(in srgb,var(--primary) 45%,var(--border))}
+.card{--c:var(--border);position:relative;border-radius:12px;padding:8px;background:color-mix(in srgb,var(--c) var(--tint),var(--surface));border:2px solid color-mix(in srgb,var(--c) 55%,var(--surface));box-shadow:var(--shadow);cursor:pointer;touch-action:pan-y;-webkit-touch-callout:none;transition:box-shadow .15s,border-color .15s,opacity .15s}
+.card:hover{border-color:var(--c)}
 .card.selected{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary)}
 .card.dragging{opacity:.35}
 .thumb{position:relative;overflow:hidden;border-radius:6px;background:var(--thumb-bg);max-height:calc(var(--thumb) * 1.6)}
@@ -202,6 +204,65 @@ kbd{display:inline-block;padding:0 6px;border:1px solid var(--border);border-bot
 .lib-error.show{display:block}
 footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13px}
 
+/* ---------- 檢視切換（頁面／檔案） ---------- */
+.seg{display:inline-flex;padding:3px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border)}
+.seg button{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:3px 10px;border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer;font-size:13.5px;font-weight:600;white-space:nowrap}
+.seg button svg.i{width:16px;height:16px}
+.seg button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg button:disabled{opacity:.45;cursor:not-allowed}
+.grid.files{grid-template-columns:repeat(auto-fill,minmax(calc(var(--thumb) + 20px),1fr));gap:22px}
+.fcard{padding:10px 10px 8px}
+.fcard .stack{position:relative;margin:0 8px 8px 0}
+.fcard .stack::before,.fcard .stack::after{content:"";position:absolute;inset:0;border-radius:6px;background:var(--surface);border:1px solid color-mix(in srgb,var(--c) 50%,var(--border))}
+.fcard .stack::before{transform:translate(8px,8px)}
+.fcard .stack::after{transform:translate(4px,4px)}
+.fcard .stack.single::before,.fcard .stack.single::after{display:none}
+.fcard .thumb{z-index:1;box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent)}
+.fcard .pages-badge{position:absolute;right:6px;bottom:6px;z-index:2;padding:1px 8px;border-radius:999px;background:var(--c);color:#fff;font-size:12px;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.fcard .fname{font-size:13px;font-weight:650;line-height:1.35;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
+.fcard .fnum{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;margin-right:5px;border-radius:6px;background:var(--c);color:#fff;font-size:12px;font-weight:700;vertical-align:1px}
+.card.flash{animation:flash 1.2s ease}
+@keyframes flash{0%,60%{box-shadow:0 0 0 4px var(--c)}}
+.files-tip{grid-column:1/-1;margin:-4px 0 0;font-size:13px;color:var(--muted)}
+
+/* ---------- 圖片排版列印 ---------- */
+.btn.ghost-accent{border-color:color-mix(in srgb,var(--primary) 40%,var(--border));color:var(--primary)}
+.dz-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#layout .lay-modal{width:min(1280px,100%);height:calc(100vh - 32px);height:calc(100dvh - 32px);display:flex;flex-direction:column;overflow:hidden}
+#layout .modal-head .hint{font-weight:500}
+.lay-body{flex:1;min-height:0;display:grid;grid-template-columns:290px minmax(0,1fr)}
+.lay-side{border-right:1px solid var(--border);padding:14px;display:flex;flex-direction:column;gap:11px;overflow:auto}
+.lay-side .row>.field{min-width:0}
+.lay-stage{position:relative;overflow:auto;background:var(--thumb-bg);padding:18px 16px 90px;outline:none}
+.lay-pages{display:flex;flex-direction:column;align-items:center;gap:22px}
+.lay-pwrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+.lay-plabel{font-size:12.5px;color:var(--muted);font-weight:600}
+.lay-page{position:relative;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.18);overflow:hidden;touch-action:pan-x pan-y}
+.lay-margin{position:absolute;border:1px dashed rgba(99,102,241,.35);pointer-events:none}
+.lay-item{position:absolute;touch-action:none;cursor:move;user-select:none;-webkit-user-select:none}
+.lay-item img{position:absolute;top:50%;left:50%;max-width:none;pointer-events:none;transform-origin:50% 50%}
+.lay-item.cut{outline:1px solid #b9bec9}
+.lay-item.sel{outline:2px solid var(--primary);outline-offset:0;z-index:5}
+.lay-h{display:none;position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;background:#fff;border:2px solid var(--primary);touch-action:none;z-index:6}
+.lay-h::after{content:"";position:absolute;inset:-10px}
+.lay-item.sel .lay-h{display:block}
+.lay-h.nw{left:0;top:0;cursor:nwse-resize}.lay-h.ne{left:100%;top:0;cursor:nesw-resize}
+.lay-h.sw{left:0;top:100%;cursor:nesw-resize}.lay-h.se{left:100%;top:100%;cursor:nwse-resize}
+.lay-size{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);padding:1px 7px;border-radius:6px;background:rgba(17,24,39,.78);color:#fff;font-size:11.5px;white-space:nowrap;pointer-events:none;display:none}
+.lay-item.sel .lay-size{display:block}
+.lay-empty{max-width:520px;margin:40px auto;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:44px 20px;border:2px dashed var(--border);border-radius:18px;background:var(--surface);cursor:pointer}
+.lay-empty:hover{border-color:var(--primary)}
+.lay-empty .big{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;background:var(--primary-soft);color:var(--primary)}
+.lay-empty .big svg.i{width:28px;height:28px}
+.lay-empty h3{margin:0;font-size:18px}
+.lay-empty p{margin:0;color:var(--muted);font-size:13.5px}
+.lay-bar{position:sticky;bottom:-74px;z-index:10;margin:18px auto 0;width:max-content;max-width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.22)}
+.lay-bar .dim{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--muted)}
+.lay-bar .dim input{width:70px;min-height:32px;padding:3px 6px}
+.lay-bar .vsep{width:1px;height:24px;background:var(--border)}
+.lay-bar .icon-btn{width:34px;height:34px}
+.lay-bar .icon-btn.del:hover{background:var(--danger-soft);color:var(--danger)}
+
 /* ---------- responsive ---------- */
 @media (max-width:980px){
   .layout{grid-template-columns:1fr;padding:16px;gap:14px}
@@ -216,7 +277,7 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
   .grid{gap:12px}
   .toolbar{position:static;gap:6px;padding:8px}
   .toolbar .sep{display:none}
-  .toolbar .status{width:100%}
+  .toolbar .status{width:100%;flex:1 1 100%}
   .toolbar .icon-btn{width:34px;height:34px}
   #tbDownload{margin-left:auto}
   .card{padding:6px}
@@ -225,6 +286,18 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
   .zoom{display:none}
   .dropzone{padding:36px 16px}
   :root{--thumb:120px}
+  #layout{padding:0}
+  #layout .lay-modal{height:100vh;height:100dvh;border-radius:0;border:0}
+  .lay-body{display:flex;flex-direction:column}
+  .lay-side{border-right:0;border-bottom:1px solid var(--border);max-height:34vh;padding:10px 12px;gap:8px}
+  .lay-side .hint.desk{display:none}
+  .lay-stage{flex:1;padding:14px 10px 100px}
+  .lay-bar{gap:4px;padding:6px}
+  .lay-bar .dim input{width:52px}
+  .lay-bar .vsep{display:none}
+  .lay-bar .icon-btn{width:32px;height:32px}
+  #layout .modal-foot{padding:10px 12px}
+  #layout .modal-foot .btn{flex:1}
 }
 </style>
 </head>
@@ -256,7 +329,12 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
       </div>
       <ul class="file-list" id="fileList"></ul>
       <p class="hint file-empty" id="fileEmpty">尚未加入檔案。支援 PDF、JPG、PNG、WebP、GIF。</p>
-      <div class="panel-body" style="padding-top:0"><button class="btn block" id="btnAdd"><span data-icon="upload"></span>加入檔案</button></div>
+      <div class="panel-body" style="padding-top:0">
+        <div class="row">
+          <button class="btn" id="btnAdd" style="flex:1"><span data-icon="upload"></span>加入檔案</button>
+          <button class="btn ghost-accent" id="btnLayout" style="flex:1" title="多張圖片排版、調整大小後輸出 PDF"><span data-icon="printer"></span>圖片排版列印</button>
+        </div>
+      </div>
     </section>
 
     <details class="panel" open>
@@ -387,7 +465,12 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
   <section class="workspace" aria-label="頁面編輯區">
     <div class="toolbar" id="toolbar">
       <div class="status" id="status">尚未加入檔案</div>
-      <div class="group">
+      <div class="seg" role="group" aria-label="檢視方式">
+        <button id="vPages" class="on" aria-pressed="true" title="攤開每一頁"><span data-icon="grid"></span>頁面</button>
+        <button id="vFiles" aria-pressed="false" title="每份檔案收合成一張，可整份拖曳排序"><span data-icon="layers"></span>檔案</button>
+      </div>
+      <span class="sep pg-only"></span>
+      <div class="group pg-only">
         <select id="selMenu" aria-label="選取">
           <option value="">選取…</option>
           <option value="all">全選 (Ctrl+A)</option>
@@ -397,15 +480,15 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
           <option value="even">選偶數頁</option>
         </select>
       </div>
-      <span class="sep"></span>
-      <div class="group">
+      <span class="sep pg-only"></span>
+      <div class="group pg-only">
         <button class="icon-btn" id="tbRotL" title="向左旋轉選取頁" aria-label="向左旋轉" data-icon="rotL"></button>
         <button class="icon-btn" id="tbRotR" title="向右旋轉選取頁 (R)" aria-label="向右旋轉" data-icon="rotR"></button>
         <button class="icon-btn" id="tbDup" title="複製選取頁" aria-label="複製" data-icon="copy"></button>
         <button class="icon-btn" id="tbDel" title="刪除選取頁 (Delete)" aria-label="刪除" data-icon="trash"></button>
       </div>
-      <span class="sep"></span>
-      <div class="group">
+      <span class="sep pg-only"></span>
+      <div class="group pg-only">
         <button class="icon-btn" id="tbBlank" title="插入空白頁（插在選取頁之後）" aria-label="插入空白頁" data-icon="blank"></button>
         <button class="icon-btn" id="tbReverse" title="反轉順序（有選取時只反轉選取頁）" aria-label="反轉順序" data-icon="reverse"></button>
       </div>
@@ -422,6 +505,10 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
       <div class="big" data-icon="upload"></div>
       <h2>把 PDF 或圖片拖到這裡</h2>
       <p>或點一下選擇檔案・也可以直接 Ctrl+V 貼上截圖</p>
+      <div class="dz-actions">
+        <button class="btn primary" id="dzAdd"><span data-icon="upload"></span>選擇檔案</button>
+        <button class="btn ghost-accent" id="dzLayout"><span data-icon="printer"></span>圖片排版列印</button>
+      </div>
       <div class="features">
         <div class="feature"><b>🔒 檔案不上傳</b>所有處理都在你的瀏覽器記憶體裡完成，關掉分頁就消失。</div>
         <div class="feature"><b>⚡ 免安裝・免註冊</b>打開網頁就能用，沒有檔案大小與次數限制。</div>
@@ -471,6 +558,17 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
         <li>用工具列旋轉、複製、刪除、插入空白頁；左側檔案清單可拖曳調整整份檔案順序。</li>
         <li>視需要設定浮水印、頁碼、文件資訊，然後按「下載 PDF」。</li>
       </ol>
+      <h3>收合成檔案</h3>
+      <ul>
+        <li>工具列切到「檔案」，每份 PDF 會收成一疊，直接拖曳就能調整整份的順序（手機長按後拖曳）。</li>
+        <li>點一下那疊卡片會切回「頁面」並跳到那份檔案。每份檔案都有自己的顏色，方便分辨。</li>
+      </ul>
+      <h3>圖片排版列印</h3>
+      <ul>
+        <li>按「圖片排版列印」，一次匯入多張圖片，選紙張與每頁張數會自動排好。</li>
+        <li>點圖片選取後可拖曳移動、拉四個角縮放，或在下方輸入寬、高（公分）精確調整。</li>
+        <li>完成後可直接下載 PDF，或加入工作區和其他檔案一起合併。</li>
+      </ul>
       <h3>快速鍵</h3>
       <ul>
         <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> 復原、<kbd>Ctrl</kbd>+<kbd>Y</kbd> 重做</li>
@@ -493,6 +591,70 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
     </div>
   </div>
 </div>
+
+<!-- 圖片排版列印 -->
+<div class="overlay" id="layout" role="dialog" aria-modal="true" aria-label="圖片排版列印">
+  <div class="modal lay-modal">
+    <div class="modal-head"><span data-icon="printer"></span>圖片排版列印<span class="hint" id="layInfo"></span><button class="icon-btn x" id="layClose" title="關閉（內容會保留）" aria-label="關閉" data-icon="x"></button></div>
+    <div class="lay-body">
+      <aside class="lay-side">
+        <button class="btn primary block" id="layAdd"><span data-icon="plus"></span>加入圖片</button>
+        <div class="row">
+          <label class="field"><span>紙張</span>
+            <select id="layPaper">
+              <option value="a4" selected>A4</option>
+              <option value="a5">A5</option>
+              <option value="b5">B5</option>
+              <option value="a3">A3</option>
+              <option value="letter">Letter</option>
+              <option value="photo46">4×6 吋相紙</option>
+              <option value="photo57">5×7 吋相紙</option>
+            </select>
+          </label>
+          <label class="field"><span>方向</span>
+            <select id="layOrient"><option value="p">直式</option><option value="l">橫式</option></select>
+          </label>
+        </div>
+        <div class="row">
+          <label class="field"><span>每頁張數</span>
+            <select id="layPer"><option>1</option><option>2</option><option selected>4</option><option>6</option><option>8</option><option>9</option><option>12</option></select>
+          </label>
+          <label class="field"><span>邊界 mm</span><input type="number" id="layMargin" value="10" min="0" max="60"></label>
+          <label class="field"><span>間距 mm</span><input type="number" id="layGap" value="5" min="0" max="60"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="layAutoRot" checked>自動轉向，讓圖片盡量放大</label>
+        <label class="check"><input type="checkbox" id="layCut">印出裁切框線（方便剪下）</label>
+        <button class="btn block" id="layAuto"><span data-icon="grid"></span>重新自動排列</button>
+        <p class="hint desk">點圖片選取後，可以拖曳移動、拉四個角縮放，或在下方輸入精確的寬高（公分）。改了紙張、張數等設定會自動重新排列。</p>
+      </aside>
+      <div class="lay-stage" id="layStage" tabindex="-1">
+        <div class="lay-empty" id="layEmpty" role="button" tabindex="0">
+          <div class="big" data-icon="image"></div>
+          <h3>加入要列印的圖片</h3>
+          <p>點這裡選擇，或把圖片拖進來、Ctrl+V 貼上。手機可以直接從相簿多選。</p>
+        </div>
+        <div class="lay-pages" id="layPages"></div>
+        <div class="lay-bar" id="layBar" hidden>
+          <button class="icon-btn" id="layPrev" title="和前一張交換位置" aria-label="往前" data-icon="left"></button>
+          <button class="icon-btn" id="layNext" title="和後一張交換位置" aria-label="往後" data-icon="right"></button>
+          <span class="vsep"></span>
+          <label class="dim">寬<input type="number" id="layW" step="0.1" min="0.5" inputmode="decimal"></label>
+          <label class="dim">高<input type="number" id="layH" step="0.1" min="0.5" inputmode="decimal">cm</label>
+          <span class="vsep"></span>
+          <button class="icon-btn" id="layRot" title="旋轉 90°" aria-label="旋轉" data-icon="rotR"></button>
+          <button class="icon-btn" id="layFit" title="放回格子、填滿格子大小" aria-label="填滿格子" data-icon="fit"></button>
+          <button class="icon-btn" id="laySame" title="其他圖片都改成相同長邊尺寸" aria-label="套用到全部" data-icon="copy"></button>
+          <button class="icon-btn del" id="layDel" title="移除這張 (Delete)" aria-label="移除" data-icon="trash"></button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" id="layToWork" title="和其他 PDF 一起排序、加浮水印"><span data-icon="layers"></span>加入工作區</button>
+      <button class="btn primary" id="layDownload"><span data-icon="download"></span>下載 PDF</button>
+    </div>
+  </div>
+</div>
+<input type="file" id="layInput" multiple accept="image/*" hidden>
 
 <!-- 密碼 -->
 <div class="overlay" id="pwModal" role="dialog" aria-modal="true" aria-label="輸入密碼">
@@ -566,6 +728,11 @@ const ICONS = {
   sliders: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
   layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
+  printer: '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+  fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  expand: '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
 };
 const ic = name => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`;
 $$('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin', ic(el.dataset.icon)));
@@ -645,7 +812,7 @@ libsReady.catch(() => $('#libError').classList.add('show'));
  *  sources: 每個加入的檔案（PDF 位元組、pdf.js 文件、各頁尺寸）
  *  pages:   目前輸出順序的頁面清單 {id, src, idx, rot, blank, owner}
  * ============================================================ */
-const S = { sources: new Map(), order: [], pages: [], selected: new Set(), lastClicked: null };
+const S = { sources: new Map(), order: [], pages: [], selected: new Set(), lastClicked: null, view: 'pages' };
 let seq = 0;
 const newId = p => p + (++seq);
 const srcOf = p => p.blank ? null : S.sources.get(p.src);
@@ -699,6 +866,7 @@ async function addFiles(fileList) {
     }
   }
   busy.hide();
+  added.forEach(id => { S.sources.get(id).fresh = false; });
   if (!added.length) return;
   commit(() => { S.order.push(...added); S.pages.push(...newPages); });
   if (!$('#metaTitle').value && S.order.length) $('#metaTitle').placeholder = S.sources.get(S.order[0]).name.replace(/\.[^.]+$/, '');
@@ -733,10 +901,17 @@ async function registerSource(name, size, bytes, kind) {
     const vp = pg.getViewport({ scale: 1 }); // 已包含原始旋轉
     info.push({ w: vp.width, h: vp.height });
   }
-  const src = { id, name, size, kind, bytes, doc, lib, encrypted, numPages: doc.numPages, info, color: COLORS[S.sources.size % COLORS.length] };
+  const src = { id, name, size, kind, bytes, doc, lib, encrypted, numPages: doc.numPages, info, color: pickColor(), fresh: true };
   S.sources.set(id, src);
   if (encrypted) toast(`「${name}」有權限保護，輸出時會轉成影像頁面`, 'warn', 5000);
   return src;
+}
+
+// 優先挑目前畫面上還沒被用到的顏色，避免相鄰兩份檔案同色
+function pickColor() {
+  // 「還在清單上」或「這一批剛讀進來、還沒放進清單」的檔案顏色都算已使用
+  const used = new Set([...S.sources.values()].filter(s => s.fresh || S.order.includes(s.id)).map(s => s.color));
+  return COLORS.find(c => !used.has(c)) || COLORS[S.sources.size % COLORS.length];
 }
 
 let pwResolve = null;
@@ -855,7 +1030,7 @@ function requestThumb(srcId, idx) {
 const io = new IntersectionObserver(entries => {
   for (const en of entries) if (en.isIntersecting) {
     const c = en.target; io.unobserve(c);
-    const p = pageById(c.dataset.id); if (p && !p.blank) requestThumb(p.src, p.idx);
+    const p = pageById(c.dataset.pid || c.dataset.id); if (p && !p.blank) requestThumb(p.src, p.idx);
   }
 }, { rootMargin: '600px 0px' });
 
@@ -865,7 +1040,7 @@ function thumbGeom(p, disp) {
   return { ratio: turned ? `${d.h} / ${d.w}` : `${d.w} / ${d.h}`, imgW: turned ? 100 * d.w / d.h : 100, transform: `translate(-50%,-50%) rotate(${disp}deg)` };
 }
 function fillThumb(card) {
-  const p = pageById(card.dataset.id); if (!p) return;
+  const p = pageById(card.dataset.pid || card.dataset.id); if (!p) return;
   const url = thumbCache.get(card.dataset.key); if (!url) return;
   const g = thumbGeom(p, +card.dataset.disp || 0);
   card.querySelector('.thumb').innerHTML = `<img src="${url}" alt="" draggable="false" style="width:${g.imgW}%;transform:${g.transform}">`;
@@ -882,8 +1057,8 @@ function cardHtml(p, i) {
   const inner = p.blank ? '<div class="blank-page">空白頁</div>'
     : url ? `<img src="${url}" alt="" draggable="false" style="width:${g.imgW}%;transform:${g.transform}">` : '<div class="spin"></div>';
   const label = p.blank ? '空白頁' : `${src.name} · p${p.idx + 1}`;
-  const color = p.blank ? '#cbd5e1' : src.color;
-  return `<div class="card${S.selected.has(p.id) ? ' selected' : ''}" data-id="${p.id}" data-key="${key}" data-disp="${p.rot}" tabindex="0" aria-label="第 ${i + 1} 頁，${esc(label)}">
+  const color = colorOf(p);
+  return `<div class="card${S.selected.has(p.id) ? ' selected' : ''}" style="--c:${color}" data-id="${p.id}" data-key="${key}" data-disp="${p.rot}" tabindex="0" aria-label="第 ${i + 1} 頁，${esc(label)}">
     <div class="thumb" style="aspect-ratio:${g.ratio}">${inner}</div>
     <span class="check-badge">${ic('check')}</span>
     <div class="card-actions">
@@ -896,10 +1071,50 @@ function cardHtml(p, i) {
     <div class="card-meta"><span class="num">${i + 1}</span><span class="src" style="--c:${color}" title="${esc(label)}">${esc(label)}</span>${p.rot ? `<span class="rot">${p.rot}°</span>` : ''}</div>
   </div>`;
 }
+// 空白頁沿用它所屬檔案的顏色
+const colorOf = p => { const s = S.sources.get(ownerOf(p)); return s ? s.color : '#94a3b8'; };
+
+/* 收合模式：每份檔案一張卡片 */
+function fileGroups() {
+  const m = new Map(S.order.map(id => [id, []]));
+  for (const p of S.pages) m.get(ownerOf(p))?.push(p);
+  return [...m].filter(([, ps]) => ps.length);
+}
+function pagesGrouped() {
+  // 頁面是否還是「一份檔案連在一起」（交錯合併或手動拖亂後會是 false）
+  const seen = new Set(); let last = undefined;
+  for (const p of S.pages) { const o = ownerOf(p); if (o !== last) { if (seen.has(o)) return false; seen.add(o); last = o; } }
+  return true;
+}
+function fcardHtml([id, pages], i) {
+  const s = S.sources.get(id), p0 = pages.find(p => !p.blank) || pages[0];
+  const key = p0.blank ? '' : p0.src + ':' + p0.idx, url = key && thumbCache.get(key);
+  const g = thumbGeom(p0, p0.rot);
+  const inner = p0.blank ? '<div class="blank-page">空白頁</div>'
+    : url ? `<img src="${url}" alt="" draggable="false" style="width:${g.imgW}%;transform:${g.transform}">` : '<div class="spin"></div>';
+  return `<div class="card fcard" style="--c:${s.color}" data-id="${id}" data-pid="${p0.id}" data-key="${key}" data-disp="${p0.rot}" tabindex="0" aria-label="第 ${i + 1} 份，${esc(s.name)}，${pages.length} 頁">
+    <div class="stack${pages.length < 2 ? ' single' : ''}"><div class="thumb" style="aspect-ratio:${g.ratio}">${inner}</div><span class="pages-badge">${pages.length} 頁</span></div>
+    <div class="card-actions">
+      <button data-fact="open" title="展開這份檔案" aria-label="展開">${ic('expand')}</button>
+      <button data-fact="rot" title="整份向右旋轉" aria-label="整份向右旋轉">${ic('rotR')}</button>
+      <button data-fact="del" class="del" title="移除檔案" aria-label="移除檔案">${ic('trash')}</button>
+    </div>
+    <div class="fname" title="${esc(s.name)}"><span class="fnum">${i + 1}</span>${esc(s.name)}</div>
+  </div>`;
+}
 function renderGrid() {
   io.disconnect();
-  grid.innerHTML = S.pages.map(cardHtml).join('') +
-    (S.pages.length ? `<button class="add-tile" id="addTile">${ic('plus')}<span>加入檔案</span></button>` : '');
+  const files = S.view === 'files';
+  grid.classList.toggle('files', files);
+  if (files) {
+    const groups = fileGroups();
+    grid.innerHTML = (groups.length && !pagesGrouped() ? '<p class="files-tip">目前有頁面在不同檔案之間交錯；拖曳整份檔案後，會依檔案重新分組。</p>' : '') +
+      groups.map(fcardHtml).join('') +
+      (groups.length ? `<button class="add-tile" id="addTile">${ic('plus')}<span>加入檔案</span></button>` : '');
+  } else {
+    grid.innerHTML = S.pages.map(cardHtml).join('') +
+      (S.pages.length ? `<button class="add-tile" id="addTile">${ic('plus')}<span>加入檔案</span></button>` : '');
+  }
   $$('.card', grid).forEach(c => { if (c.querySelector('.spin')) io.observe(c); });
   const t = $('#addTile'); if (t) t.onclick = () => $('#fileInput').click();
 }
@@ -910,9 +1125,8 @@ function renderFiles() {
   list.innerHTML = S.order.map(id => {
     const s = S.sources.get(id), n = counts.get(id) || 0;
     const pagesTxt = n === s.numPages ? `${s.numPages} 頁` : `${n}/${s.numPages} 頁`;
-    return `<li class="file-item" data-id="${id}">
+    return `<li class="file-item" style="--c:${s.color}" data-id="${id}">
       <span class="grip" title="拖曳調整順序">${ic('grip')}</span>
-      <span class="dot" style="background:${s.color}"></span>
       <div class="info"><div class="name" title="${esc(s.name)}">${esc(s.name)}</div>
         <div class="meta">${pagesTxt} · ${fmtSize(s.size)}${s.kind === 'image' ? ' · 圖片' : ''}${s.encrypted ? ' · <span class="lock">🔐 影像輸出</span>' : ''}</div></div>
       <span class="acts">
@@ -933,10 +1147,18 @@ function renderFiles() {
 function renderChrome() {
   const n = S.pages.length, sel = S.selected.size;
   $('#dropzone').hidden = n > 0;
-  $('#status').innerHTML = n ? `共 <b>${n}</b> 頁・${S.order.length} 個檔案${sel ? `・已選 <b>${sel}</b> 頁` : ''}` : '尚未加入檔案';
-  for (const id of ['#tbRotL', '#tbRotR', '#tbDup', '#tbDel']) $(id).disabled = !sel;
-  $('#tbReverse').disabled = n < 2;
-  $('#tbBlank').disabled = false;
+  const files = S.view === 'files';
+  $('#status').innerHTML = !n ? '尚未加入檔案'
+    : files ? `共 <b>${fileGroups().length}</b> 個檔案・${n} 頁・拖曳整份調整順序`
+    : `共 <b>${n}</b> 頁・${S.order.length} 個檔案${sel ? `・已選 <b>${sel}</b> 頁` : ''}`;
+  for (const id of ['#tbRotL', '#tbRotR', '#tbDup', '#tbDel']) $(id).disabled = !sel || files;
+  $('#tbReverse').disabled = n < 2 || files;
+  $('#tbBlank').disabled = files;
+  $('#selMenu').disabled = files;
+  $('#toolbar').classList.toggle('files-mode', files);
+  $('#vPages').classList.toggle('on', !files); $('#vPages').setAttribute('aria-pressed', !files);
+  $('#vFiles').classList.toggle('on', files); $('#vFiles').setAttribute('aria-pressed', files);
+  $('#vFiles').disabled = !n && !files;
   $('#tbUndo').disabled = !hist.undo.length;
   $('#tbRedo').disabled = !hist.redo.length;
   for (const id of ['#tbDownload', '#btnDownload', '#btnPreviewOut', '#btnExtract', '#btnSplit']) $(id).disabled = !n;
@@ -965,6 +1187,7 @@ function rotatePages(ids, delta) {
     const meta = card.querySelector('.card-meta'); meta.querySelector('.rot')?.remove();
     if (p.rot) meta.insertAdjacentHTML('beforeend', `<span class="rot">${p.rot}°</span>`);
   }
+  if (S.view === 'files') renderGrid();
   if ($('#preview').classList.contains('show')) drawPreview();
 }
 function deletePages(ids) {
@@ -1021,6 +1244,13 @@ let suppressClickUntil = 0;
 grid.addEventListener('click', e => {
   if (Date.now() < suppressClickUntil) return;
   const card = e.target.closest('.card'); if (!card) return;
+  if (card.classList.contains('fcard')) {
+    const fid = card.dataset.id, act = e.target.closest('button[data-fact]')?.dataset.fact;
+    if (act === 'rot') rotateSource(fid);
+    else if (act === 'del') removeSource(fid);
+    else openFile(fid);
+    return;
+  }
   const id = card.dataset.id, btn = e.target.closest('button[data-act]');
   if (btn) {
     const a = btn.dataset.act;
@@ -1039,7 +1269,7 @@ grid.addEventListener('click', e => {
   renderChrome();
 });
 grid.addEventListener('dblclick', e => {
-  const card = e.target.closest('.card'); if (!card || e.target.closest('button')) return;
+  const card = e.target.closest('.card'); if (!card || e.target.closest('button') || card.classList.contains('fcard')) return;
   openPreview(S.pages.findIndex(p => p.id === card.dataset.id));
 });
 grid.addEventListener('keydown', e => {
@@ -1051,18 +1281,39 @@ grid.addEventListener('keydown', e => {
 $('#fileList').addEventListener('click', e => {
   if (Date.now() < suppressClickUntil) return;
   const btn = e.target.closest('button[data-fact]'); if (!btn) return;
-  const id = btn.closest('.file-item').dataset.id, s = S.sources.get(id);
-  if (btn.dataset.fact === 'rot') {
-    rotatePages(S.pages.filter(p => !p.blank && p.src === id).map(p => p.id), 90);
-  } else {
-    commit(() => {
-      S.order = S.order.filter(x => x !== id);
-      S.pages = S.pages.filter(p => ownerOf(p) !== id);
-      for (const sid of [...S.selected]) if (!pageById(sid)) S.selected.delete(sid);
-    });
-    toast(`已移除「${s.name}」（Ctrl+Z 可復原）`);
-  }
+  const id = btn.closest('.file-item').dataset.id;
+  if (btn.dataset.fact === 'rot') rotateSource(id); else removeSource(id);
 });
+function rotateSource(id) {
+  rotatePages(S.pages.filter(p => !p.blank && p.src === id).map(p => p.id), 90);
+}
+function removeSource(id) {
+  const s = S.sources.get(id);
+  commit(() => {
+    S.order = S.order.filter(x => x !== id);
+    S.pages = S.pages.filter(p => ownerOf(p) !== id);
+    for (const sid of [...S.selected]) if (!pageById(sid)) S.selected.delete(sid);
+  });
+  toast(`已移除「${s.name}」（Ctrl+Z 可復原）`);
+}
+
+/* 頁面／檔案 檢視切換 */
+function setView(v) {
+  if (S.view === v) return;
+  S.view = v;
+  if (v === 'files') S.selected.clear();
+  render();
+}
+// 從收合模式點開某份檔案：切回頁面模式並捲到那份的第一頁
+function openFile(id) {
+  setView('pages');
+  const first = S.pages.find(p => ownerOf(p) === id); if (!first) return;
+  const card = grid.querySelector(`.card[data-id="${first.id}"]`); if (!card) return;
+  card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  card.classList.add('flash'); setTimeout(() => card.classList.remove('flash'), 1300);
+}
+$('#vPages').onclick = () => setView('pages');
+$('#vFiles').onclick = () => setView('files');
 $('#btnSortName').onclick = () => {
   if (S.order.length < 2) return;
   commit(() => { S.order.sort((a, b) => S.sources.get(a).name.localeCompare(S.sources.get(b).name, 'zh-Hant', { numeric: true })); regroupByFiles(); });
@@ -1163,15 +1414,20 @@ function moveIds(list, ids, targetId, after, key = x => x) {
 }
 makeSortable(grid, {
   item: '.card', axis: 'grid',
-  getDragIds: id => S.selected.has(id) ? selectedIds() : [id],
+  getDragIds: id => S.view === 'files' ? [id] : S.selected.has(id) ? selectedIds() : [id],
   ghost: (el, ids) => {
     const g = document.createElement('div');
     const img = el.querySelector('img');
+    const n = S.view === 'files' ? fileGroups().find(([id]) => id === ids[0])?.[1].length || 0 : ids.length;
     g.innerHTML = (img ? `<img src="${img.src}" alt="">` : '<div style="aspect-ratio:3/4;background:#fff;border-radius:5px"></div>') +
-      (ids.length > 1 ? `<span class="count">${ids.length}</span>` : '');
+      (n > 1 ? `<span class="count">${n}</span>` : '');
+    if (S.view === 'files') g.style.borderColor = S.sources.get(ids[0])?.color || '';
     return g;
   },
-  onDrop: (ids, target, after) => commit(() => { S.pages = moveIds(S.pages, ids, target, after, p => p.id); }),
+  onDrop: (ids, target, after) => {
+    if (S.view === 'files') { commit(() => { S.order = moveIds(S.order, ids, target, after); regroupByFiles(); }); return; }
+    commit(() => { S.pages = moveIds(S.pages, ids, target, after, p => p.id); });
+  },
 });
 makeSortable($('#fileList'), {
   item: '.file-item', axis: 'y',
@@ -1511,6 +1767,334 @@ $('#btnInterleave').onclick = () => {
 };
 
 /* ============================================================
+ *  圖片排版列印
+ *  L.items：每張圖片在哪一頁、位置與大小（單位 pt，原點在左上角）
+ *  slot：自動排列時分到的格子，「填滿格子」和交換位置會用到
+ * ============================================================ */
+const MM = 72 / 25.4;
+const PAPERS = { a4: [210, 297], a5: [148, 210], b5: [182, 257], a3: [297, 420], letter: [215.9, 279.4], photo46: [101.6, 152.4], photo57: [127, 177.8] };
+const GRIDS = { 1: [1, 1], 2: [1, 2], 4: [2, 2], 6: [2, 3], 8: [2, 4], 9: [3, 3], 12: [3, 4] }; // 直式時的 [欄, 列]
+const L = { imgs: new Map(), items: [], sel: null, scale: 1 };
+const layOpen = () => $('#layout').classList.contains('show');
+
+function layPaper() {
+  const [w, h] = PAPERS[$('#layPaper').value] || PAPERS.a4;
+  const land = $('#layOrient').value === 'l';
+  return { W: (land ? h : w) * MM, H: (land ? w : h) * MM };
+}
+const layNum = (id, def) => { const v = parseFloat($(id).value); return Number.isFinite(v) && v >= 0 ? v : def; };
+const layItem = id => L.items.find(it => it.id === id);
+const layPageCount = () => L.items.reduce((m, it) => Math.max(m, it.page + 1), 0);
+
+// 把圖片以「完整顯示」的方式放進格子裡置中；允許時會自動轉 90° 讓圖片更大
+function layFitInto(it, cell, autoRot) {
+  const im = L.imgs.get(it.img);
+  const fitScale = rot => { const w = rot % 180 ? im.h : im.w, h = rot % 180 ? im.w : im.h; return Math.min(cell.w / w, cell.h / h); };
+  if (autoRot) it.rot = fitScale(90) > fitScale(0) * 1.02 ? 90 : 0;
+  const s = fitScale(it.rot);
+  it.w = (it.rot % 180 ? im.h : im.w) * s; it.h = (it.rot % 180 ? im.w : im.h) * s;
+  it.x = cell.x + (cell.w - it.w) / 2; it.y = cell.y + (cell.h - it.h) / 2;
+  it.slot = { ...cell };
+}
+// 依每頁張數排成格子；from 之前的圖片維持不動，之後的接在新的頁面
+function layAutoArrange(from = 0) {
+  const { W, H } = layPaper();
+  const m = layNum('#layMargin', 10) * MM, gap = layNum('#layGap', 5) * MM;
+  const n = +$('#layPer').value || 1;
+  let [cols, rows] = GRIDS[n] || [1, 1];
+  if (W > H) [cols, rows] = [rows, cols];
+  const cw = Math.max(10, (W - 2 * m - gap * (cols - 1)) / cols), ch = Math.max(10, (H - 2 * m - gap * (rows - 1)) / rows);
+  const startPage = from ? layPageCount() : 0, autoRot = $('#layAutoRot').checked;
+  L.items.slice(from).forEach((it, i) => {
+    const slot = i % n, col = slot % cols, row = Math.floor(slot / cols);
+    it.page = startPage + Math.floor(i / n);
+    layFitInto(it, { x: m + col * (cw + gap), y: m + row * (ch + gap), w: cw, h: ch }, autoRot);
+  });
+  L.dirty = false;
+}
+// 刪掉圖片後，把空掉的頁面收起來
+function layCompactPages() {
+  const used = [...new Set(L.items.map(it => it.page))].sort((a, b) => a - b);
+  const map = new Map(used.map((p, i) => [p, i]));
+  L.items.forEach(it => { it.page = map.get(it.page); });
+  L.items.sort((a, b) => a.page - b.page || a.y - b.y || a.x - b.x);
+}
+
+const cm = pt => (pt / MM / 10).toFixed(1);
+function layItemStyle(it) {
+  const s = L.scale;
+  return `left:${it.x * s}px;top:${it.y * s}px;width:${it.w * s}px;height:${it.h * s}px`;
+}
+function layImgStyle(it) {
+  const s = L.scale, turned = it.rot % 180;
+  return `width:${(turned ? it.h : it.w) * s}px;height:${(turned ? it.w : it.h) * s}px;transform:translate(-50%,-50%) rotate(${it.rot}deg)`;
+}
+function renderLayout() {
+  const has = L.items.length > 0;
+  $('#layEmpty').hidden = has;
+  $('#layToWork').disabled = $('#layDownload').disabled = !has;
+  const { W, H } = layPaper();
+  const stage = $('#layStage');
+  const avail = Math.max(200, stage.clientWidth - 40);
+  L.scale = Math.min(avail, 760) / W;
+  const m = layNum('#layMargin', 10) * MM * L.scale, cut = $('#layCut').checked;
+  const pages = layPageCount();
+  let html = '';
+  for (let p = 0; p < pages; p++) {
+    html += `<div class="lay-pwrap"><div class="lay-plabel">第 ${p + 1} / ${pages} 頁</div>
+      <div class="lay-page" data-page="${p}" style="width:${W * L.scale}px;height:${H * L.scale}px">
+        <div class="lay-margin" style="inset:${m}px"></div>
+        ${L.items.filter(it => it.page === p).map(it => `<div class="lay-item${it.id === L.sel ? ' sel' : ''}${cut ? ' cut' : ''}" data-id="${it.id}" style="${layItemStyle(it)}">
+          <img src="${L.imgs.get(it.img).url}" alt="" draggable="false" style="${layImgStyle(it)}">
+          <span class="lay-size">${cm(it.w)} × ${cm(it.h)} cm</span>
+          <i class="lay-h nw" data-h="nw"></i><i class="lay-h ne" data-h="ne"></i><i class="lay-h sw" data-h="sw"></i><i class="lay-h se" data-h="se"></i>
+        </div>`).join('')}
+      </div></div>`;
+  }
+  $('#layPages').innerHTML = html;
+  $('#layInfo').textContent = has ? `・${L.items.length} 張圖片・${pages} 頁` : '';
+  layUpdateBar();
+}
+function layUpdateBar() {
+  const it = layItem(L.sel);
+  $('#layBar').hidden = !it;
+  if (!it) return;
+  const i = L.items.indexOf(it);
+  $('#layPrev').disabled = i === 0; $('#layNext').disabled = i === L.items.length - 1;
+  if (document.activeElement !== $('#layW')) $('#layW').value = cm(it.w);
+  if (document.activeElement !== $('#layH')) $('#layH').value = cm(it.h);
+  $('#laySame').disabled = L.items.length < 2;
+}
+// 拖曳時只更新那一張，不重畫整個版面
+function layPaintItem(it) {
+  const el = $(`.lay-item[data-id="${it.id}"]`); if (!el) return;
+  el.style.cssText = layItemStyle(it);
+  el.querySelector('img').style.cssText = layImgStyle(it);
+  el.querySelector('.lay-size').textContent = `${cm(it.w)} × ${cm(it.h)} cm`;
+}
+function laySelect(id) {
+  L.sel = id;
+  $$('.lay-item').forEach(el => el.classList.toggle('sel', el.dataset.id === id));
+  layUpdateBar();
+}
+
+/* 加入圖片：先整理成 PDF 能直接嵌入的 JPG／PNG，並記下轉正後的尺寸 */
+async function layAddFiles(fileList) {
+  const files = [...fileList].filter(f => f && isImageFile(f));
+  if (!files.length) { toast('請選擇圖片檔（JPG、PNG、WebP…）', 'warn'); return; }
+  busy.show('讀取圖片中…');
+  const before = L.items.length; let ok = 0;
+  for (const [i, f] of files.entries()) {
+    busy.set(`讀取 ${f.name}（${i + 1}/${files.length}）`, i / files.length);
+    try {
+      let bytes = new Uint8Array(await f.arrayBuffer());
+      const isJpg = bytes[0] === 0xFF && bytes[1] === 0xD8, isPng = bytes[0] === 0x89 && bytes[1] === 0x50;
+      const bmp = await decodeImage(f); // 瀏覽器解碼時會依 EXIF 把手機照片轉正
+      const w = bmp.width, h = bmp.height;
+      let type = isPng ? 'png' : 'jpg';
+      if (!((isJpg && jpegOrientation(bytes) === 1) || isPng)) {
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        if (isJpg) { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); }
+        ctx.drawImage(bmp, 0, 0);
+        type = isJpg ? 'jpg' : 'png';
+        bytes = await canvasToBytes(c, isJpg ? 'image/jpeg' : 'image/png', 0.92);
+      }
+      bmp.close?.();
+      const id = newId('img');
+      L.imgs.set(id, { bytes, type, w, h, name: f.name, url: URL.createObjectURL(new Blob([bytes], { type: 'image/' + (type === 'jpg' ? 'jpeg' : 'png') })) });
+      L.items.push({ id: newId('li'), img: id, page: 0, x: 0, y: 0, w: 10, h: 10, rot: 0, slot: null });
+      ok++;
+    } catch (e) { console.error(e); toast(`無法讀取「${f.name}」`, 'error', 4000); }
+  }
+  busy.hide();
+  if (!ok) return;
+  // 還沒手動調整過就整份重排；調整過的話，新圖片接在後面的新頁面，不打亂已排好的
+  layAutoArrange(L.dirty ? before : 0);
+  renderLayout();
+  toast(`已加入 ${ok} 張圖片`, 'ok');
+}
+
+/* 拖曳移動與四角縮放（滑鼠、觸控共用） */
+let layDrag = null;
+$('#layPages').addEventListener('pointerdown', e => {
+  const el = e.target.closest('.lay-item');
+  if (!el) { if (e.target.closest('.lay-page')) laySelect(null); return; }
+  const it = layItem(el.dataset.id); if (!it) return;
+  e.preventDefault();
+  laySelect(it.id);
+  el.setPointerCapture(e.pointerId);
+  layDrag = { it, el, pid: e.pointerId, mode: e.target.dataset.h || 'move', sx: e.clientX, sy: e.clientY, o: { x: it.x, y: it.y, w: it.w, h: it.h }, moved: false };
+});
+$('#layPages').addEventListener('pointermove', e => {
+  const d = layDrag; if (!d || e.pointerId !== d.pid) return;
+  const dx = (e.clientX - d.sx) / L.scale, dy = (e.clientY - d.sy) / L.scale;
+  if (!d.moved && Math.hypot(dx, dy) * L.scale < 3) return;
+  d.moved = true;
+  const { W, H } = layPaper(), it = d.it, o = d.o;
+  if (d.mode === 'move') {
+    it.x = Math.min(Math.max(0, o.x + dx), W - it.w);
+    it.y = Math.min(Math.max(0, o.y + dy), H - it.h);
+  } else {
+    // 固定對角，等比例縮放，不超出紙張
+    const sx = d.mode.includes('e') ? 1 : -1, sy = d.mode.includes('s') ? 1 : -1;
+    const fx = sx > 0 ? o.x : o.x + o.w, fy = sy > 0 ? o.y : o.y + o.h;
+    let k = Math.max((o.w + sx * dx) / o.w, (o.h + sy * dy) / o.h);
+    const maxW = sx > 0 ? W - fx : fx, maxH = sy > 0 ? H - fy : fy;
+    k = Math.max(12 / Math.min(o.w, o.h), Math.min(k, maxW / o.w, maxH / o.h));
+    it.w = o.w * k; it.h = o.h * k;
+    it.x = sx > 0 ? fx : fx - it.w; it.y = sy > 0 ? fy : fy - it.h;
+  }
+  layPaintItem(it);
+  layUpdateBar();
+});
+const layEndDrag = e => { if (layDrag && e.pointerId === layDrag.pid) { if (layDrag.moved) L.dirty = true; layDrag = null; } };
+$('#layPages').addEventListener('pointerup', layEndDrag);
+$('#layPages').addEventListener('pointercancel', layEndDrag);
+
+/* 選取圖片的工具列 */
+function laySetSize(axis) {
+  const it = layItem(L.sel); if (!it) return;
+  const v = parseFloat($(axis === 'w' ? '#layW' : '#layH').value);
+  if (!(v > 0)) return;
+  const { W, H } = layPaper(), ratio = it.h / it.w;
+  let w = axis === 'w' ? v * 10 * MM : v * 10 * MM / ratio;
+  w = Math.min(w, W, H / ratio);
+  const cx = it.x + it.w / 2, cy = it.y + it.h / 2; // 以中心點縮放
+  it.w = w; it.h = w * ratio;
+  it.x = Math.min(Math.max(0, cx - it.w / 2), W - it.w);
+  it.y = Math.min(Math.max(0, cy - it.h / 2), H - it.h);
+  L.dirty = true;
+  layPaintItem(it); layUpdateBar();
+}
+$('#layW').addEventListener('change', () => laySetSize('w'));
+$('#layH').addEventListener('change', () => laySetSize('h'));
+for (const id of ['#layW', '#layH']) $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+$('#layRot').onclick = () => {
+  const it = layItem(L.sel); if (!it) return;
+  const { W, H } = layPaper(), cx = it.x + it.w / 2, cy = it.y + it.h / 2;
+  it.rot = (it.rot + 90) % 360;
+  let w = it.h, h = it.w; const k = Math.min(1, W / w, H / h); w *= k; h *= k;
+  it.w = w; it.h = h;
+  it.x = Math.min(Math.max(0, cx - w / 2), W - w); it.y = Math.min(Math.max(0, cy - h / 2), H - h);
+  L.dirty = true; renderLayout();
+};
+$('#layFit').onclick = () => {
+  const it = layItem(L.sel); if (!it || !it.slot) return;
+  layFitInto(it, it.slot, false); L.dirty = true; renderLayout();
+};
+$('#laySame').onclick = () => {
+  const ref = layItem(L.sel); if (!ref) return;
+  const long = Math.max(ref.w, ref.h), { W, H } = layPaper();
+  for (const it of L.items) {
+    if (it === ref) continue;
+    const k = Math.min(long / Math.max(it.w, it.h), W / it.w, H / it.h);
+    const cx = it.x + it.w / 2, cy = it.y + it.h / 2;
+    it.w *= k; it.h *= k;
+    it.x = Math.min(Math.max(0, cx - it.w / 2), W - it.w); it.y = Math.min(Math.max(0, cy - it.h / 2), H - it.h);
+  }
+  L.dirty = true; renderLayout();
+  toast(`已把其他圖片的長邊都設為 ${cm(long)} cm`);
+};
+function laySwap(dir) {
+  const i = L.items.findIndex(it => it.id === L.sel), j = i + dir;
+  if (i < 0 || j < 0 || j >= L.items.length) return;
+  const a = L.items[i], b = L.items[j];
+  // 交換「位置」：兩張各自放進對方的格子
+  [a.page, b.page] = [b.page, a.page];
+  const sa = a.slot || { x: a.x, y: a.y, w: a.w, h: a.h }, sb = b.slot || { x: b.x, y: b.y, w: b.w, h: b.h };
+  const auto = $('#layAutoRot').checked;
+  layFitInto(a, sb, auto); layFitInto(b, sa, auto);
+  L.items[i] = b; L.items[j] = a;
+  renderLayout();
+}
+$('#layPrev').onclick = () => laySwap(-1);
+$('#layNext').onclick = () => laySwap(1);
+function layDelete() {
+  const it = layItem(L.sel); if (!it) return;
+  L.items = L.items.filter(x => x !== it); L.sel = null;
+  layCompactPages(); renderLayout();
+}
+$('#layDel').onclick = layDelete;
+
+/* 版面設定：改了就重新排列 */
+for (const id of ['#layPaper', '#layOrient', '#layPer', '#layMargin', '#layGap', '#layAutoRot'])
+  $(id).addEventListener('change', () => {
+    if (L.dirty && L.items.length) toast('已依新設定重新排列，手動調整過的位置已重設', 'warn', 4000);
+    layAutoArrange(); renderLayout();
+  });
+$('#layCut').onchange = renderLayout;
+$('#layAuto').onclick = () => { if (!L.items.length) return; layAutoArrange(); renderLayout(); toast('已重新自動排列'); };
+$('#layAdd').onclick = () => $('#layInput').click();
+$('#layEmpty').onclick = () => $('#layInput').click();
+$('#layEmpty').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#layInput').click(); } };
+$('#layInput').onchange = e => { layAddFiles(e.target.files); e.target.value = ''; };
+
+function openLayout() {
+  $('#layout').classList.add('show');
+  requestAnimationFrame(renderLayout);
+}
+$('#btnLayout').onclick = openLayout;
+$('#dzLayout').onclick = e => { e.stopPropagation(); openLayout(); };
+$('#layClose').onclick = () => closeModal($('#layout'));
+addEventListener('resize', () => { if (layOpen()) renderLayout(); });
+
+/* 輸出：每張圖只嵌入一次，依旋轉角度換算 pdf-lib 的繪製起點 */
+async function buildLayoutPdf() {
+  const { PDFDocument, degrees, rgb } = PDFLib;
+  const doc = await PDFDocument.create();
+  const { W, H } = layPaper(), cut = $('#layCut').checked;
+  const embedded = new Map();
+  const pages = layPageCount();
+  for (let p = 0; p < pages; p++) {
+    busy.set(`產生第 ${p + 1}/${pages} 頁`, p / pages);
+    const page = doc.addPage([W, H]);
+    for (const it of L.items.filter(x => x.page === p)) {
+      const im = L.imgs.get(it.img);
+      if (!embedded.has(it.img)) embedded.set(it.img, im.type === 'png' ? await doc.embedPng(im.bytes) : await doc.embedJpg(im.bytes));
+      const img = embedded.get(it.img);
+      const bx = it.x, by = H - it.y - it.h; // 換成 PDF 左下角原點
+      const turned = it.rot % 180, iw = turned ? it.h : it.w, ih = turned ? it.w : it.h;
+      // 畫面上是順時針轉；pdf-lib 是以起點為軸逆時針轉
+      const at = { 0: [bx, by], 90: [bx, by + it.h], 180: [bx + it.w, by + it.h], 270: [bx + it.w, by] }[it.rot];
+      page.drawImage(img, { x: at[0], y: at[1], width: iw, height: ih, rotate: degrees(-it.rot) });
+      if (cut) page.drawRectangle({ x: bx, y: by, width: it.w, height: it.h, borderColor: rgb(0.7, 0.72, 0.76), borderWidth: 0.5 });
+    }
+    await nextFrame();
+  }
+  doc.setTitle('圖片排版'); doc.setProducer('PDF 工具箱（瀏覽器本機處理）'); doc.setCreator('PDF 工具箱');
+  return await doc.save({ useObjectStreams: true });
+}
+async function layExport(toWork) {
+  if (!L.items.length) return;
+  try { await libsReady; } catch { toast('元件庫尚未載入，無法輸出', 'error'); return; }
+  busy.show('產生 PDF…');
+  try {
+    const bytes = await buildLayoutPdf();
+    const d = new Date(), stamp = `${d.getMonth() + 1}${String(d.getDate()).padStart(2, '0')}_${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
+    const name = `圖片排版_${stamp}.pdf`;
+    if (!toWork) {
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      downloadBlob(blob, name);
+      toast(`完成！${name}（${fmtSize(blob.size)}）`, 'ok');
+      return;
+    }
+    busy.set('加入工作區…');
+    const src = await registerSource(name, bytes.length, bytes, 'pdf');
+    if (!src) return;
+    src.fresh = false;
+    const newPages = Array.from({ length: src.numPages }, (_, k) => ({ id: newId('p'), src: src.id, idx: k, rot: 0, blank: null }));
+    commit(() => { S.order.push(src.id); S.pages.push(...newPages); });
+    closeModal($('#layout'));
+    toast(`已加入工作區，共 ${src.numPages} 頁`, 'ok');
+  } catch (e) {
+    console.error(e); toast('輸出失敗：' + (e && e.message ? e.message : e), 'error', 6000);
+  } finally { busy.hide(); }
+}
+$('#layDownload').onclick = () => layExport(false);
+$('#layToWork').onclick = () => layExport(true);
+
+/* ============================================================
  *  事件綁定
  * ============================================================ */
 $('#btnAdd').onclick = () => $('#fileInput').click();
@@ -1542,7 +2126,7 @@ addEventListener('dragleave', e => { if (!hasFiles(e)) return; if (--dragDepth <
 addEventListener('drop', e => {
   if (!hasFiles(e)) return;
   e.preventDefault(); dragDepth = 0; $('#dragOverlay').classList.remove('show');
-  addFiles(e.dataTransfer.files);
+  if (layOpen()) layAddFiles(e.dataTransfer.files); else addFiles(e.dataTransfer.files);
 });
 // 貼上截圖
 addEventListener('paste', e => {
@@ -1550,7 +2134,7 @@ addEventListener('paste', e => {
   const files = [...(e.clipboardData?.files || [])];
   if (files.length) {
     e.preventDefault();
-    addFiles(files.map((f, i) => f.name && f.name !== 'image.png' ? f : new File([f], `貼上的圖片${files.length > 1 ? '_' + (i + 1) : ''}.${(f.type.split('/')[1] || 'png')}`, { type: f.type })));
+    (layOpen() ? layAddFiles : addFiles)(files.map((f, i) => f.name && f.name !== 'image.png' ? f : new File([f], `貼上的圖片${files.length > 1 ? '_' + (i + 1) : ''}.${(f.type.split('/')[1] || 'png')}`, { type: f.type })));
   }
 });
 // 快速鍵
@@ -1568,14 +2152,26 @@ addEventListener('keydown', e => {
     if (e.key === 'ArrowRight') $('#pvNext').click();
     return;
   }
+  if (layOpen() && !typing && !$('#busy').classList.contains('show')) {
+    const it = layItem(L.sel); if (!it) return;
+    if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); layDelete(); return; }
+    const step = (e.shiftKey ? 5 : 1) * MM, mv = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+    if (mv) {
+      e.preventDefault();
+      const { W, H } = layPaper();
+      it.x = Math.min(Math.max(0, it.x + mv[0]), W - it.w); it.y = Math.min(Math.max(0, it.y + mv[1]), H - it.h);
+      L.dirty = true; layPaintItem(it);
+    }
+    return;
+  }
   if (typing || $('.overlay.show')) return;
   if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
   else if (mod && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) { e.preventDefault(); redo(); }
-  else if (mod && e.key.toLowerCase() === 'a' && S.pages.length) { e.preventDefault(); selectBy('all'); }
+  else if (mod && e.key.toLowerCase() === 'a' && S.pages.length && S.view === 'pages') { e.preventDefault(); selectBy('all'); }
   else if ((e.key === 'Delete' || e.key === 'Backspace') && S.selected.size) { e.preventDefault(); deletePages(selectedIds()); }
   else if (e.key.toLowerCase() === 'r' && !mod && S.selected.size) rotatePages(selectedIds(), e.shiftKey ? -90 : 90);
 });
-addEventListener('beforeunload', e => { if (S.pages.length) { e.preventDefault(); e.returnValue = ''; } });
+addEventListener('beforeunload', e => { if (S.pages.length || L.items.length) { e.preventDefault(); e.returnValue = ''; } });
 
 render();
 </script>
