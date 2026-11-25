@@ -302,7 +302,7 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
   .lay-stage{flex:1;padding:14px 10px 100px}
   .lay-bar{gap:4px;padding:6px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;width:auto;scrollbar-width:none}
   .lay-bar>*{flex:none}
-  .lay-bar .dim input{width:52px}
+  .lay-bar .dim input{width:62px;padding:3px 4px}
   .lay-bar .vsep{display:none}
   .lay-bar .icon-btn{width:32px;height:32px}
   #layout .modal-foot{padding:10px 12px}
@@ -1947,7 +1947,9 @@ function renderLayout() {
   const { W, H } = layPaper();
   const stage = $('#layStage');
   const avail = Math.max(200, stage.clientWidth - 40);
-  L.scale = Math.min(avail, 760) / W;
+  // 桌面版讓整張紙放得進畫面高度；手機版寬度優先，往下捲動看其他頁
+  const fitH = stage.clientWidth > 640 ? Math.max(320, (stage.clientHeight - 110) * W / H) : Infinity;
+  L.scale = Math.min(avail, 760, fitH) / W;
   const m = layNum('#layMargin', 10) * MM * L.scale, cut = $('#layCut').checked;
   const pages = layPageCount();
   let html = '';
