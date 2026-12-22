@@ -308,6 +308,7 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
   #layout .modal-foot{padding:10px 12px}
   #layout .modal-foot .btn{flex:1}
 }
+@media (max-width:480px){#pvRotL{display:none}}
 </style>
 </head>
 <body>
@@ -356,17 +357,37 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
         </div>
         <button class="btn block" id="btnDownloadSel" disabled>只下載選取的頁面</button>
         <hr style="border:0;border-top:1px solid var(--border);width:100%;margin:4px 0">
-        <label class="field"><span>PNG 清晰度</span>
-          <select id="pngDpi"><option value="150">150 dpi（螢幕觀看，檔案小）</option><option value="300" selected>300 dpi（高清，建議）</option><option value="600">600 dpi（超高清，檔案大）</option></select>
-        </label>
         <div class="row">
-          <button class="btn" id="btnPng" style="flex:1"><span data-icon="image"></span>全部存成 PNG</button>
+          <label class="field"><span>圖片格式</span>
+            <select id="imgType"><option value="png" selected>PNG（最清楚）</option><option value="jpg">JPG（檔案小）</option></select>
+          </label>
+          <label class="field"><span>清晰度</span>
+            <select id="pngDpi"><option value="150">150 dpi（一般）</option><option value="300" selected>300 dpi（高清）</option><option value="600">600 dpi（超高清）</option></select>
+          </label>
+        </div>
+        <div class="row">
+          <button class="btn" id="btnPng" style="flex:1"><span data-icon="image"></span><span id="btnPngText">全部存成 PNG</span></button>
           <button class="btn" id="btnPngSel" style="flex:1" disabled>選取頁存成 PNG</button>
         </div>
         <p class="hint">每頁一張圖；超過一頁會打包成 ZIP。</p>
         <p class="hint" id="outHint">浮水印、頁碼、文件資訊等設定會一起套用到輸出檔。</p>
       </div>
     </details>
+
+    <details class="panel" id="pwPanel">
+      <summary><span data-icon="lock"></span>解除／設定密碼</summary>
+      <div class="panel-body">
+        <label class="field"><span>PDF 的開啟密碼</span><input type="password" id="pwIn" autocomplete="off" placeholder="先輸入密碼，開檔時自動套用"></label>
+        <button class="btn block" id="btnUnlock"><span data-icon="unlock"></span>選擇 PDF，解除密碼後下載</button>
+        <p class="hint">也可以直接把有密碼的 PDF 加入上方清單，編輯後下載的檔案就不需要密碼。請只處理你有權使用的檔案；忘記密碼無法破解。</p>
+        <hr style="border:0;border-top:1px solid var(--border);width:100%;margin:4px 0">
+        <label class="check"><input type="checkbox" id="pwOutOn">下載的 PDF 加上密碼（AES-256）</label>
+        <label class="field"><span>新密碼</span><input type="password" id="pwOut" autocomplete="new-password" placeholder="打開檔案時要輸入的密碼"></label>
+        <label class="check"><input type="checkbox" id="pwShow">顯示密碼</label>
+        <p class="hint">密碼只在這個分頁裡使用，不會儲存或傳送。</p>
+      </div>
+    </details>
+    <input type="file" id="unlockInput" multiple accept="application/pdf,.pdf" hidden>
 
     <details class="panel">
       <summary><span data-icon="split"></span>拆分／擷取</summary>
@@ -482,7 +503,7 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
           </label>
           <label class="field"><span>JPEG 品質 <output id="rasterQOut">75</output></span><input type="range" id="rasterQ" min="30" max="95" value="75"></label>
         </div>
-        <p class="hint">加密（有權限限制）的 PDF 會自動以影像方式輸出。黑白輸出也會轉成影像，解析度與品質用上面的設定。</p>
+        <p class="hint">無法解析的 PDF 會自動以影像方式輸出。黑白輸出也會轉成影像，解析度與品質用上面的設定。</p>
         <hr style="border:0;border-top:1px solid var(--border);width:100%;margin:4px 0">
         <label class="field"><span>圖片轉成頁面時的尺寸</span>
           <select id="imgFit"><option value="a4auto">A4（依圖片自動直／橫）</option><option value="a4">A4 直式</option><option value="original">圖片原始大小</option></select>
@@ -520,6 +541,7 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
           <option value="invert">反向選取</option>
           <option value="odd">選奇數頁</option>
           <option value="even">選偶數頁</option>
+          <option value="blank">找出空白頁</option>
         </select>
       </div>
       <span class="sep pg-only"></span>
@@ -574,6 +596,8 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
     <div class="modal-head">
       <span class="pv-info" id="pvInfo"></span>
       <span style="margin-left:auto;display:flex;gap:6px">
+        <button class="icon-btn" id="pvCopyImg" title="複製這頁成圖片" aria-label="複製這頁成圖片" data-icon="image"></button>
+        <button class="icon-btn" id="pvCopyText" title="複製這頁的文字" aria-label="複製這頁的文字" data-icon="copy"></button>
         <button class="icon-btn" id="pvRotL" title="向左旋轉" aria-label="向左旋轉" data-icon="rotL"></button>
         <button class="icon-btn" id="pvRotR" title="向右旋轉" aria-label="向右旋轉" data-icon="rotR"></button>
         <button class="icon-btn" id="pvDel" title="刪除這頁" aria-label="刪除這頁" data-icon="trash"></button>
@@ -612,10 +636,21 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
         <li>「常用尺寸」可以直接套 1 吋、2 吋證件照或名片大小，圖片會裁切填滿；按「排滿一頁」會用同樣尺寸複製排滿整張紙。</li>
         <li>完成後可直接下載 PDF，或加入工作區和其他檔案一起合併。</li>
       </ul>
-      <h3>PDF 轉成 PNG 圖片</h3>
+      <h3>PDF 轉成 PNG／JPG 圖片</h3>
       <ul>
-        <li>在「輸出」選 PNG 清晰度（建議 300 dpi），按「全部存成 PNG」，或先選取頁面再按「選取頁存成 PNG」。</li>
-        <li>一頁直接存成一張 PNG，多頁會打包成 ZIP。旋轉、浮水印、頁碼、多頁合一、黑白輸出都會一起套用。</li>
+        <li>在「輸出」選圖片格式與清晰度（建議 300 dpi），按「全部存成 PNG」，或先選取頁面再按「選取頁存成 PNG」。</li>
+        <li>一頁直接存成一張圖，多頁會打包成 ZIP。旋轉、浮水印、頁碼、多頁合一、黑白輸出都會一起套用。</li>
+      </ul>
+      <h3>解除或設定密碼</h3>
+      <ul>
+        <li>打開「解除／設定密碼」，輸入密碼後按「選擇 PDF，解除密碼後下載」，就會得到不用密碼的檔案，可一次選多個。</li>
+        <li>把有密碼的 PDF 直接加入清單也可以，之後下載的檔案就沒有密碼，文字仍可選取。</li>
+        <li>勾選「下載的 PDF 加上密碼」並輸入新密碼，之後下載、擷取、拆分的 PDF 都要輸入密碼才能打開。</li>
+      </ul>
+      <h3>空白頁與複製</h3>
+      <ul>
+        <li>工具列「選取…」裡的「找出空白頁」會選取看起來空白的頁面（適合雙面掃描），確認後按刪除。</li>
+        <li>放大預覽時，可以把那一頁複製成圖片或複製文字，直接貼到 Word、LINE 等地方。</li>
       </ul>
       <h3>講義列印與省墨</h3>
       <ul>
@@ -631,7 +666,7 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
       </ul>
       <h3 id="privacyTitle">如何確認檔案沒有被上傳？</h3>
       <ul>
-        <li>網頁只會從 cdnjs 下載兩個開源元件庫（pdf-lib、pdf.js）的<b>程式碼</b>，你的檔案不會被送出。</li>
+        <li>網頁只會從 cdnjs、jsDelivr、unpkg 下載三個開源元件庫（pdf-lib、pdf.js、qpdf）的<b>程式碼</b>，你的檔案不會被送出。</li>
         <li>自己驗證：頁面載入後<b>關掉 Wi-Fi／拔網路線</b>，工具一樣能合併與下載。</li>
         <li>或按 <kbd>F12</kbd> 打開開發者工具的「Network／網路」分頁，加入檔案與下載時不會出現任何上傳請求。</li>
         <li>全部程式碼都在同一個 index.html 裡，可以直接打開檢查。</li>
@@ -639,7 +674,7 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
       <h3>限制</h3>
       <ul>
         <li>不能修改 PDF 內原有的文字內容。</li>
-        <li>有開啟密碼的 PDF 需輸入密碼；有權限限制（加密）的 PDF 會以影像方式輸出。</li>
+        <li>有開啟密碼的 PDF 一定要知道密碼才能打開，本工具不能破解密碼。</li>
       </ul>
     </div>
   </div>
@@ -782,6 +817,7 @@ const ICONS = {
   sort: '<path d="M3 6h10M3 12h7M3 18h4"/><path d="M17 4v16M14 17l3 3 3-3"/>',
   moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  unlock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>',
   lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   wifiOff: '<path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M5 12.9a10 10 0 0 1 5.2-2.8M19 12.9a10 10 0 0 0-2.4-1.7"/><path d="M12 20h.01"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17h.01"/>',
@@ -856,10 +892,10 @@ const LIBS = {
     { js: 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js', worker: 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js', base: 'https://unpkg.com/pdfjs-dist@3.11.174/' },
   ],
 };
-function loadScript(src) {
+function loadScript(src, integrity) {
   return new Promise((res, rej) => {
     const s = document.createElement('script');
-    s.src = src; s.crossOrigin = 'anonymous'; s.referrerPolicy = 'no-referrer';
+    s.src = src; s.crossOrigin = 'anonymous'; s.referrerPolicy = 'no-referrer'; if (integrity) s.integrity = integrity;
     s.onload = res; s.onerror = () => { s.remove(); rej(new Error('load failed: ' + src)); };
     document.head.appendChild(s);
   });
@@ -877,6 +913,55 @@ const libsReady = (async () => {
   await pdfWorker.promise;
 })();
 libsReady.catch(() => $('#libError').classList.add('show'));
+
+/* qpdf（WebAssembly）：解除／設定密碼、修復 PDF。integrity 確保下載到的程式碼沒有被改過 */
+const QPDF_PATH = '@neslinesli93/qpdf-wasm@0.3.1/dist/';
+const QPDF_SRC = ['https://cdn.jsdelivr.net/npm/' + QPDF_PATH, 'https://unpkg.com/' + QPDF_PATH];
+const QPDF_JS_SRI = 'sha384-viHHfnvZlwDzjAQCrTUX3UR1zDr3OW9ItyLOqwH2wTHYHXWK8NdKi5LFp++BT8NL';
+const QPDF_WASM_SRI = 'sha384-ix8iOr07C10ow8gRhqDLFMpIfIluYI8/EIGHNX2MFr3BYfY2dfX3WSNbFlggIO2Y';
+let qpdfFiles = null;
+function loadQpdf() {
+  return qpdfFiles ||= (async () => {
+    for (const base of QPDF_SRC) {
+      try {
+        const res = await fetch(base + 'qpdf.wasm', { integrity: QPDF_WASM_SRI, referrerPolicy: 'no-referrer' });
+        if (!res.ok) continue;
+        const wasmUrl = URL.createObjectURL(new Blob([await res.arrayBuffer()], { type: 'application/wasm' })); // 留在本機，斷網也能用
+        await loadScript(base + 'qpdf.js', QPDF_JS_SRI);
+        return { create: window.Module, wasmUrl };
+      } catch { /* 換下一個來源 */ }
+    }
+    qpdfFiles = null; // 下次需要時再試
+    throw new Error('密碼元件無法載入，請確認網路連線後再試');
+  })();
+}
+// 先在背景載好，之後斷網也能處理密碼
+libsReady.then(() => setTimeout(() => loadQpdf().catch(() => {}), 1500), () => {});
+// 執行一次 qpdf；每次都用新的執行個體，用完就釋放記憶體
+async function runQpdf(bytes, args, wantOut = true) {
+  const { create, wasmUrl } = await loadQpdf();
+  const q = await create({ noInitialRun: true, locateFile: () => wasmUrl });
+  q.FS.writeFile('/in.pdf', bytes);
+  const code = q.callMain([...args, '/in.pdf', ...(wantOut ? ['/out.pdf'] : [])]);
+  // 0 成功、3 成功但有警告
+  if (wantOut && code !== 0 && code !== 3) throw new Error('qpdf 處理失敗（代碼 ' + code + '）');
+  return wantOut ? q.FS.readFile('/out.pdf') : code;
+}
+const removePassword = (bytes, pw) => runQpdf(bytes, ['--password=' + pw, '--decrypt']);
+// 依設定替輸出的 PDF 加密
+async function lockOutput(bytes) {
+  if (!$('#pwOutOn').checked) return bytes;
+  const pw = outPassword();
+  return runQpdf(bytes, ['--encrypt', '--user-password=' + pw, '--owner-password=' + pw, '--bits=256', '--']);
+}
+function outPassword() {
+  const pw = $('#pwOut').value;
+  if (!pw) { $('#pwPanel').open = true; $('#pwOut').focus(); throw new Error('已勾選加上密碼，請先輸入新密碼'); }
+  return pw;
+}
+// 這次開啟網頁期間用過的正確密碼（只放在記憶體），開下一個檔案時先試試看
+const knownPw = new Set();
+const pwCandidates = () => [...new Set([$('#pwIn').value, ...knownPw])].filter(Boolean);
 
 /* ============================================================
  *  狀態
@@ -944,27 +1029,43 @@ async function addFiles(fileList) {
   toast(`已加入 ${added.length} 個檔案，共 ${newPages.length} 頁`, 'ok');
 }
 
-async function registerSource(name, size, bytes, kind) {
-  const id = newId('s');
-  // pdf.js：用來畫縮圖、預覽，也負責開啟有密碼的檔案
+// 用 pdf.js 開啟；需要密碼時先試已知的密碼，再詢問使用者。使用者選擇略過時回傳 null
+async function openPdf(name, bytes) {
   const task = pdfjsLib.getDocument({
     data: bytes.slice(), isEvalSupported: false, worker: pdfWorker,
     cMapUrl: pdfjsBase + 'cmaps/', cMapPacked: true, standardFontDataUrl: pdfjsBase + 'standard_fonts/',
   });
-  let cancelled = false;
-  task.onPassword = (update, reason) => {
-    askPassword(name, reason === pdfjsLib.PasswordResponses.INCORRECT_PASSWORD).then(pw => {
-      if (pw == null) { cancelled = true; task.destroy(); } else update(pw);
+  let cancelled = false, password = '', asked = false;
+  const tries = pwCandidates();
+  task.onPassword = update => {
+    if (tries.length) { update(password = tries.shift()); return; }
+    askPassword(name, asked).then(pw => {
+      asked = true;
+      if (pw == null) { cancelled = true; task.destroy(); } else update(password = pw);
     });
   };
-  let doc;
-  try { doc = await task.promise; }
-  catch (e) { if (cancelled) { toast(`已略過「${name}」`); return null; } throw new Error('檔案可能已損毀或不是 PDF'); }
+  try {
+    const doc = await task.promise;
+    if (password) knownPw.add(password);
+    return { doc, password };
+  } catch (e) { if (cancelled) { toast(`已略過「${name}」`); return null; } throw new Error('檔案可能已損毀或不是 PDF'); }
+}
 
-  // pdf-lib：負責實際的合併輸出；加密或解析失敗的檔案改用影像方式輸出
-  let lib = null, encrypted = false;
-  try { lib = await PDFLib.PDFDocument.load(bytes, { updateMetadata: false }); }
-  catch (e) { encrypted = true; if (!/encrypt/i.test(String(e && e.message))) console.warn('pdf-lib 無法解析，改用影像輸出', e); }
+async function registerSource(name, size, bytes, kind) {
+  const id = newId('s');
+  // pdf.js：用來畫縮圖、預覽，也負責開啟有密碼的檔案
+  const opened = await openPdf(name, bytes);
+  if (!opened) return null;
+  const { doc, password } = opened;
+
+  // pdf-lib：負責實際的合併輸出；它不能讀加密檔，所以先用 qpdf 解密（也能修復部分損壞的檔案），還是不行才改用影像輸出
+  let lib = null, encrypted = false, unlocked = false;
+  const open = b => PDFLib.PDFDocument.load(b, { updateMetadata: false });
+  try { lib = await open(bytes); }
+  catch {
+    try { bytes = await removePassword(bytes, password); lib = await open(bytes); unlocked = true; }
+    catch (e) { encrypted = true; console.warn('無法解密或解析，改用影像輸出', e); }
+  }
 
   const info = [];
   for (let i = 1; i <= doc.numPages; i++) {
@@ -974,7 +1075,8 @@ async function registerSource(name, size, bytes, kind) {
   }
   const src = { id, name, size, kind, bytes, doc, lib, encrypted, numPages: doc.numPages, info, color: pickColor(), fresh: true };
   S.sources.set(id, src);
-  if (encrypted) toast(`「${name}」有權限保護，輸出時會轉成影像頁面`, 'warn', 5000);
+  if (encrypted) toast(`「${name}」無法直接編輯，輸出時會轉成影像頁面`, 'warn', 5000);
+  else if (unlocked && password) toast(`「${name}」已解開，下載的檔案不需要原本的密碼`, 'ok', 5000);
   return src;
 }
 
@@ -1236,13 +1338,15 @@ function renderChrome() {
   $('#btnDownloadSel').disabled = $('#btnPngSel').disabled = !sel;
   updateOutHint();
   $('#btnDownloadSel').textContent = sel ? `只下載選取的 ${sel} 頁` : '只下載選取的頁面';
-  $('#btnPngSel').textContent = sel ? `選取 ${sel} 頁存成 PNG` : '選取頁存成 PNG';
+  const T = $('#imgType').value.toUpperCase();
+  $('#btnPngText').textContent = `全部存成 ${T}`;
+  $('#btnPngSel').textContent = `選取${sel ? ` ${sel} ` : ''}頁存成 ${T}`;
   $('#btnInterleave').disabled = S.order.length < 2;
   $$('.card', grid).forEach(c => c.classList.toggle('selected', S.selected.has(c.dataset.id)));
   renderFiles();
 }
 function updateOutHint() {
-  $('#outHint').textContent = [$('#nupOn').checked && `每張 ${$('#nupN').value} 頁縮印`, $('#grayOn').checked && '黑白', $('#wmOn').checked && '浮水印', $('#pnOn').checked && '頁碼'].filter(Boolean).join('・').replace(/^(.+)$/, '輸出時會套用：$1') || '浮水印、頁碼、文件資訊等設定會一起套用到輸出檔。';
+  $('#outHint').textContent = [$('#nupOn').checked && `每張 ${$('#nupN').value} 頁縮印`, $('#grayOn').checked && '黑白', $('#wmOn').checked && '浮水印', $('#pnOn').checked && '頁碼', $('#pwOutOn').checked && 'PDF 密碼'].filter(Boolean).join('・').replace(/^(.+)$/, '輸出時會套用：$1') || '浮水印、頁碼、文件資訊等設定會一起套用到輸出檔。';
 }
 function render() { renderGrid(); renderChrome(); }
 
@@ -1301,7 +1405,35 @@ function reversePages() {
   });
   toast(sel ? '已反轉選取頁的順序' : '已反轉全部頁面順序');
 }
+// 縮小畫一遍，扣掉邊緣後幾乎沒有深淺變化就當成空白（容許掃描的底色與少量雜點）
+async function isBlankPage(p) {
+  if (p.blank) return true;
+  const { canvas: c } = await renderToCanvas(srcOf(p), p.idx, 0, (w, h) => 1000 / Math.max(w, h));
+  const mx = Math.round(c.width * 0.03), my = Math.round(c.height * 0.03), w = Math.max(1, c.width - 2 * mx), h = Math.max(1, c.height - 2 * my);
+  const d = c.getContext('2d').getImageData(mx, my, w, h).data, hist = new Uint32Array(256);
+  for (let i = 0; i < d.length; i += 4) hist[Math.round(d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114)]++;
+  let bg = 0; for (let k = 1; k < 256; k++) if (hist[k] > hist[bg]) bg = k;
+  let marks = 0; for (let k = 0; k < 256; k++) if (Math.abs(k - bg) > 32) marks += hist[k];
+  return marks / (w * h) < 0.00002;
+}
+async function selectBlankPages() {
+  if (!S.pages.length) return;
+  busy.show('尋找空白頁…');
+  try {
+    const found = [], cache = new Map(); // 複製出來的頁面不用重算
+    for (const [i, p] of S.pages.entries()) {
+      busy.set(`尋找空白頁（${i + 1}/${S.pages.length}）`, i / S.pages.length);
+      const key = p.blank ? 'blank' : p.src + ':' + p.idx;
+      if (!cache.has(key)) cache.set(key, await isBlankPage(p));
+      if (cache.get(key)) found.push(p.id);
+    }
+    S.selected = new Set(found); renderChrome();
+    toast(found.length ? `找到 ${found.length} 頁空白並已選取，確認後可按刪除` : '沒有找到空白頁', found.length ? 'ok' : '');
+  } catch (e) { console.error(e); toast('尋找空白頁失敗：' + e.message, 'error'); }
+  finally { busy.hide(); }
+}
 function selectBy(mode) {
+  if (mode === 'blank') { selectBlankPages(); return; }
   const all = S.pages.map(p => p.id);
   if (mode === 'all') all.forEach(id => S.selected.add(id));
   else if (mode === 'none') S.selected.clear();
@@ -1548,6 +1680,30 @@ async function drawPreview() {
 }
 $('#pvPrev').onclick = () => { if (pv.i > 0) { pv.i--; drawPreview(); } };
 $('#pvNext').onclick = () => { if (pv.i < S.pages.length - 1) { pv.i++; drawPreview(); } };
+$('#pvCopyImg').onclick = async () => {
+  const p = S.pages[pv.i], scale = pngScale(200);
+  const make = async () => {
+    let c;
+    if (p.blank) {
+      const t = p.rot % 180, W = t ? p.blank.h : p.blank.w, H = t ? p.blank.w : p.blank.h, k = scale(W, H);
+      c = document.createElement('canvas'); c.width = W * k; c.height = H * k;
+      const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    } else c = (await renderToCanvas(srcOf(p), p.idx, p.rot, scale)).canvas;
+    return new Blob([await canvasToBytes(c, 'image/png')], { type: 'image/png' });
+  };
+  // Safari 規定要在點擊當下就呼叫 write，所以把還沒完成的圖片直接交給它
+  try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': make() })]); toast('已複製圖片，可以直接貼上', 'ok'); }
+  catch (e) { console.warn(e); toast('這個瀏覽器不能複製圖片，請改用「存成 PNG」', 'warn'); }
+};
+$('#pvCopyText').onclick = async () => {
+  const p = S.pages[pv.i];
+  try {
+    const items = p.blank ? [] : (await (await srcOf(p).doc.getPage(p.idx + 1)).getTextContent()).items;
+    const text = items.map(t => t.str + (t.hasEOL ? '\n' : '')).join('').trim();
+    if (!text) { toast('這頁沒有可複製的文字（可能是掃描影像）', 'warn'); return; }
+    await navigator.clipboard.writeText(text); toast(`已複製 ${text.length} 個字`, 'ok');
+  } catch (e) { console.warn(e); toast('瀏覽器不允許複製', 'warn'); }
+};
 $('#pvRotL').onclick = () => rotatePages([S.pages[pv.i].id], -90);
 $('#pvRotR').onclick = () => rotatePages([S.pages[pv.i].id], 90);
 $('#pvDel').onclick = () => {
@@ -1751,7 +1907,9 @@ async function exportPdf(entries, name, label = '產生 PDF') {
   if (!entries.length) { toast('沒有可輸出的頁面', 'warn'); return null; }
   busy.show(label + '…');
   try {
-    const bytes = await buildPdf(entries, (i, n) => busy.set(`${label}（${i}/${n} 頁）`, i / n));
+    if (name && $('#pwOutOn').checked) outPassword(); // 沒填密碼就先提醒，不要白等
+    let bytes = await buildPdf(entries, (i, n) => busy.set(`${label}（${i}/${n} 頁）`, i / n));
+    if (name) bytes = await lockOutput(bytes); // 預覽不加密
     const blob = new Blob([bytes], { type: 'application/pdf' });
     if (name) { downloadBlob(blob, name); toast(`完成！${name}（${fmtSize(blob.size)}）`, 'ok'); }
     return blob;
@@ -1806,11 +1964,18 @@ function makeZip(files) {
   return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: 'application/zip' });
 }
 
-/* 存成 PNG：先套用所有輸出設定產生 PDF，再用 pdf.js 逐頁畫成高解析度圖片 */
+/* 存成 PNG／JPG：先套用所有輸出設定產生 PDF，再用 pdf.js 逐頁畫成高解析度圖片 */
 // iPhone／iPad 的畫布上限約 1677 萬像素，超過會變成空白圖，所以要限制
 const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const PNG_MAX_AREA = IS_IOS ? 16777216 : 120e6, PNG_MAX_SIDE = 16384;
 const pngScale = dpi => (w, h) => Math.min(dpi / 72, PNG_MAX_SIDE / Math.max(w, h), Math.sqrt(PNG_MAX_AREA / (w * h)));
+// JPG 的 dpi 寫在 JFIF 檔頭
+function jpgWithDpi(jpg, dpi) {
+  if (String.fromCharCode(...jpg.subarray(6, 10)) !== 'JFIF') return jpg;
+  const v = new DataView(jpg.buffer, jpg.byteOffset), d = Math.round(dpi);
+  v.setUint8(13, 1); v.setUint16(14, d); v.setUint16(16, d);
+  return jpg;
+}
 // 在 PNG 寫入 dpi 資訊（pHYs），放進 Word 或列印時才會是原本的紙張大小
 function pngWithDpi(png, dpi) {
   const chunk = new Uint8Array(21), v = new DataView(chunk.buffer), ppm = Math.round(dpi / 0.0254);
@@ -1821,12 +1986,13 @@ function pngWithDpi(png, dpi) {
   out.set(png.subarray(0, 33)); out.set(chunk, 33); out.set(png.subarray(33), 54);
   return out;
 }
-async function exportPng(entries, base) {
+async function exportImages(entries, base) {
   if (!entries.length) { toast('沒有可輸出的頁面', 'warn'); return; }
+  const type = $('#imgType').value, jpg = type === 'jpg', T = type.toUpperCase(), mime = jpg ? 'image/jpeg' : 'image/png';
   const dpi = +$('#pngDpi').value, gray = $('#grayOn').checked, scaleFn = pngScale(dpi);
   // 縮印後一張紙有好幾頁，改用紙張順序編號；否則用工作區裡的頁碼
   const nums = $('#nupOn').checked ? null : entries.map(e => S.pages.indexOf(e) + 1);
-  busy.show('產生 PNG…');
+  busy.show(`產生 ${T}…`);
   let task;
   try {
     const bytes = await buildPdf(entries, (i, n) => busy.set(`準備頁面（${i}/${n} 頁）`, i / n * 0.2), dpi);
@@ -1838,29 +2004,64 @@ async function exportPng(entries, base) {
     const pad = String(nums ? Math.max(...nums) : n).length;
     let limited = false;
     for (let i = 0; i < n; i++) {
-      busy.set(`產生 PNG（${i + 1}/${n} 張）`, 0.2 + i / n * 0.8);
+      busy.set(`產生 ${T}（${i + 1}/${n} 張）`, 0.2 + i / n * 0.8);
       const { canvas, width } = await renderToCanvas({ doc }, i, 0, scaleFn);
       const real = canvas.width / width * 72;
       if (real < dpi * 0.99) limited = true;
       if (gray) toGrayCanvas(canvas);
-      const data = pngWithDpi(await canvasToBytes(canvas, 'image/png'), real);
+      const data = (jpg ? jpgWithDpi : pngWithDpi)(await canvasToBytes(canvas, mime, 0.92), real);
       canvas.width = canvas.height = 0; // 立刻釋放記憶體
-      files.push({ name: `${base}_第${String(nums ? nums[i] : i + 1).padStart(pad, '0')}${nums ? '頁' : '張'}.png`, data });
+      files.push({ name: `${base}_第${String(nums ? nums[i] : i + 1).padStart(pad, '0')}${nums ? '頁' : '張'}.${type}`, data });
       (await doc.getPage(i + 1)).cleanup();
       await nextFrame();
     }
     const one = files.length === 1;
-    const blob = one ? new Blob([files[0].data], { type: 'image/png' }) : makeZip(files);
-    const name = one ? files[0].name : `${base}_PNG.zip`;
+    const blob = one ? new Blob([files[0].data], { type: mime }) : makeZip(files);
+    const name = one ? files[0].name : `${base}_${T}.zip`;
     downloadBlob(blob, name);
     toast(`完成！${name}（${one ? '' : files.length + ' 張，'}${fmtSize(blob.size)}）`, 'ok');
     if (limited) toast('部分頁面尺寸太大，已自動降低解析度', 'warn', 5000);
   } catch (e) {
-    console.error(e); toast('PNG 輸出失敗：' + (e && e.message ? e.message : e) + '。可以改選較低的清晰度再試', 'error', 6000);
+    console.error(e); toast(T + ' 輸出失敗：' + (e && e.message ? e.message : e) + '。可以改選較低的清晰度再試', 'error', 6000);
   } finally { task?.destroy(); busy.hide(); }
 }
-$('#btnPng').onclick = () => exportPng(S.pages, outBaseName());
-$('#btnPngSel').onclick = () => exportPng(S.pages.filter(p => S.selected.has(p.id)), outBaseName());
+$('#btnPng').onclick = () => exportImages(S.pages, outBaseName());
+$('#btnPngSel').onclick = () => exportImages(S.pages.filter(p => S.selected.has(p.id)), outBaseName());
+
+$('#imgType').onchange = renderChrome;
+
+/* 解除密碼：不經過工作區，原檔解密後直接下載 */
+$('#btnUnlock').onclick = () => $('#unlockInput').click();
+$('#unlockInput').onchange = async e => {
+  const files = [...e.target.files]; e.target.value = '';
+  if (!files.length) return;
+  busy.show('解除密碼中…');
+  const done = [];
+  try {
+    await Promise.all([libsReady, loadQpdf()]);
+    for (const [i, f] of files.entries()) {
+      busy.set(`解除密碼：${f.name}（${i + 1}/${files.length}）`, i / files.length);
+      await nextFrame();
+      try {
+        const bytes = new Uint8Array(await f.arrayBuffer());
+        const opened = await openPdf(f.name, bytes);
+        if (!opened) continue;
+        const pw = opened.password; opened.doc.destroy();
+        if (await runQpdf(bytes, ['--password=' + pw, '--is-encrypted'], false) === 2) { toast(`「${f.name}」本來就沒有密碼`, 'warn'); continue; }
+        let name = f.name.replace(/\.pdf$/i, '') + '_已解除密碼';
+        for (let k = 2; done.some(d => d.name === name + '.pdf'); k++) name = name.replace(/(_\d+)?$/, '_' + k);
+        done.push({ name: name + '.pdf', data: await removePassword(bytes, pw) });
+      } catch (err) { console.error(err); toast(`「${f.name}」解除密碼失敗，檔案可能已損毀`, 'error', 6000); }
+    }
+    if (!done.length) return;
+    const one = done.length === 1, blob = one ? new Blob([done[0].data], { type: 'application/pdf' }) : makeZip(done);
+    const name = one ? done[0].name : '已解除密碼.zip';
+    downloadBlob(blob, name); toast(`完成！${name}（${fmtSize(blob.size)}）`, 'ok');
+  } catch (err) { console.error(err); toast(err.message, 'error', 6000); }
+  finally { busy.hide(); }
+};
+$('#pwShow').onchange = e => { for (const id of ['#pwIn', '#pwOut']) $(id).type = e.target.checked ? 'text' : 'password'; };
+$('#pwOut').oninput = e => { $('#pwOutOn').checked = !!e.target.value; updateOutHint(); };
 
 /* 按鈕：下載／預覽／擷取／拆分 */
 const downloadAll = () => exportPdf(S.pages, outBaseName() + '.pdf');
@@ -1914,7 +2115,7 @@ $('#btnSplit').onclick = async () => {
     const files = [];
     for (const [k, g] of groups.entries()) {
       busy.set(`產生第 ${k + 1}/${groups.length} 個檔案`, k / groups.length);
-      files.push({ name: g.name, data: await buildPdf(g.entries) });
+      files.push({ name: g.name, data: await lockOutput(await buildPdf(g.entries)) });
     }
     const zip = makeZip(files);
     downloadBlob(zip, `${base}_拆分.zip`);
@@ -2321,7 +2522,7 @@ async function layExport(toWork) {
     const d = new Date(), stamp = `${d.getMonth() + 1}${String(d.getDate()).padStart(2, '0')}_${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
     const name = `圖片排版_${stamp}.pdf`;
     if (!toWork) {
-      const blob = new Blob([bytes], { type: 'application/pdf' });
+      const blob = new Blob([await lockOutput(bytes)], { type: 'application/pdf' });
       downloadBlob(blob, name);
       toast(`完成！${name}（${fmtSize(blob.size)}）`, 'ok');
       return;
@@ -2363,7 +2564,7 @@ $('#rasterQ').oninput = e => { $('#rasterQOut').textContent = e.target.value; };
 // 改了浮水印或頁碼設定就自動勾選啟用
 for (const [on, ids] of [['#nupOn', ['#nupN', '#nupPaper', '#nupOrder', '#nupMargin', '#nupBorder']], ['#wmOn', ['#wmText', '#wmSize', '#wmAngle', '#wmColor', '#wmOpacity', '#wmMode']], ['#pnOn', ['#pnFormat', '#pnPos', '#pnSize', '#pnStart', '#pnColor', '#pnSkipFirst']]])
   ids.forEach(id => $(id).addEventListener('change', () => { $(on).checked = true; updateOutHint(); }));
-for (const id of ['#nupOn', '#wmOn', '#pnOn', '#grayOn']) $(id).addEventListener('change', updateOutHint);
+for (const id of ['#nupOn', '#wmOn', '#pnOn', '#grayOn', '#pwOutOn']) $(id).addEventListener('change', updateOutHint);
 
 // 拖放檔案到整個視窗
 let dragDepth = 0;
