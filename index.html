@@ -2565,6 +2565,11 @@ function pickFiles() {
   if (matchMedia('(pointer: coarse)').matches && !/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)) $('#addMenu').classList.add('show');
   else $('#fileInput').click();
 }
+// 三星瀏覽器遇到可多選的圖片欄位時可能不列出「圖片庫」，改成一次選一張；要多選可走「PDF 或其他檔案」
+if (/SamsungBrowser/.test(navigator.userAgent)) {
+  $('#photoInput').multiple = false;
+  $('#addPhoto').lastChild.textContent = '圖片（從相簿選，一次一張）';
+}
 $('#addPhoto').onclick = () => { closeModal($('#addMenu')); $('#photoInput').click(); };
 $('#addDoc').onclick = () => { closeModal($('#addMenu')); $('#fileInput').click(); };
 $('#photoInput').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
