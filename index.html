@@ -178,6 +178,8 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important}
 .overlay{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(10,14,22,.55);backdrop-filter:blur(3px);padding:16px}
 .overlay.show{display:flex}
 .modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.3);width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto}
+#addMenu .modal{width:min(340px,100%)}
+#addMenu .btn{min-height:50px;font-size:16px}
 .modal-head{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--border);font-weight:700}
 .modal-head .x{margin-left:auto}
 .modal-body{padding:16px;display:flex;flex-direction:column;gap:12px}
@@ -589,6 +591,19 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
 </footer>
 
 <input type="file" id="fileInput" multiple accept="application/pdf,.pdf,image/*" hidden>
+<!-- Android 只有在 accept 全是圖片時才會開相簿，混到 PDF 就會開檔案管理員，所以分成兩個 -->
+<input type="file" id="photoInput" multiple accept="image/*" hidden>
+
+<!-- 手機：選擇要從相簿還是檔案加入 -->
+<div class="overlay" id="addMenu" role="dialog" aria-modal="true" aria-label="加入檔案">
+  <div class="modal">
+    <div class="modal-head"><span data-icon="plus"></span>要加入什麼？<button class="icon-btn x" data-close aria-label="關閉" data-icon="x"></button></div>
+    <div class="modal-body">
+      <button class="btn primary block" id="addPhoto"><span data-icon="image"></span>圖片（從相簿選）</button>
+      <button class="btn block" id="addDoc"><span data-icon="file"></span>PDF 或其他檔案</button>
+    </div>
+  </div>
+</div>
 
 <!-- 預覽 -->
 <div class="overlay" id="preview" role="dialog" aria-modal="true" aria-label="頁面預覽">
@@ -1289,7 +1304,7 @@ function renderGrid() {
       (S.pages.length ? `<button class="add-tile" id="addTile">${ic('plus')}<span>加入檔案</span></button>` : '');
   }
   $$('.card', grid).forEach(c => { if (c.querySelector('.spin')) io.observe(c); });
-  const t = $('#addTile'); if (t) t.onclick = () => $('#fileInput').click();
+  const t = $('#addTile'); if (t) t.onclick = pickFiles;
 }
 function renderFiles() {
   const list = $('#fileList');
@@ -1713,7 +1728,7 @@ $('#pvDel').onclick = () => {
 };
 function closeModal(m) { m.classList.remove('show'); }
 $$('.overlay [data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.closest('.overlay'))));
-$$('#preview, #help').forEach(o => o.addEventListener('click', e => { if (e.target === o) closeModal(o); }));
+$$('#preview, #help, #addMenu').forEach(o => o.addEventListener('click', e => { if (e.target === o) closeModal(o); }));
 const openHelp = (e, privacy) => {
   e?.preventDefault(); $('#help').classList.add('show');
   if (privacy) setTimeout(() => $('#privacyTitle').scrollIntoView({ block: 'start' }), 30);
@@ -2545,9 +2560,17 @@ $('#layToWork').onclick = () => layExport(true);
 /* ============================================================
  *  事件綁定
  * ============================================================ */
-$('#btnAdd').onclick = () => $('#fileInput').click();
-$('#dropzone').onclick = () => $('#fileInput').click();
-$('#dropzone').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#fileInput').click(); } };
+// iOS 的選檔選單本來就有「照片圖庫」，電腦也不用分，只有 Android 等觸控裝置要先問
+function pickFiles() {
+  if (matchMedia('(pointer: coarse)').matches && !/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)) $('#addMenu').classList.add('show');
+  else $('#fileInput').click();
+}
+$('#addPhoto').onclick = () => { closeModal($('#addMenu')); $('#photoInput').click(); };
+$('#addDoc').onclick = () => { closeModal($('#addMenu')); $('#fileInput').click(); };
+$('#photoInput').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
+$('#btnAdd').onclick = pickFiles;
+$('#dropzone').onclick = pickFiles;
+$('#dropzone').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickFiles(); } };
 $('#fileInput').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
 $('#tbRotL').onclick = () => rotatePages(selectedIds(), -90);
 $('#tbRotR').onclick = () => rotatePages(selectedIds(), 90);
