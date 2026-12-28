@@ -273,7 +273,13 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
 .lay-bar select{width:auto;max-width:138px;min-height:34px;padding:3px 6px;font-size:13px}
 .lay-item.fill{overflow:hidden}
 
-/* ---------- 影音轉檔 ---------- */
+/* ---------- 工具切換、影音轉檔 ---------- */
+.mode-bar{display:flex;justify-content:center;padding:16px 20px 0}
+.mode-bar .seg button{min-height:40px;padding:5px 22px;font-size:15px;justify-content:center}
+.audio-page{max-width:680px;margin:0 auto;padding:20px}
+.audio-page .dropzone{padding:34px 20px;gap:10px}
+.audio-page .dropzone[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.audio-page .btn.block{min-height:44px}
 .modal-body .aud-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .modal-body .aud-list:empty{display:none}
 .modal-body .aud-list li{display:flex;align-items:center;gap:10px;margin:0;padding:9px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)}
@@ -292,6 +298,10 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
   .topbar{padding:10px 16px}
 }
 @media (max-width:640px){
+  .mode-bar{padding:12px 16px 0}
+  .mode-bar .seg{width:100%}
+  .mode-bar .seg button{flex:1;padding:5px 8px}
+  .audio-page{padding:14px 16px}
   .brand p,.badge .txt-long{display:none}
   .features{grid-template-columns:1fr}
   .grid{gap:12px}
@@ -339,6 +349,13 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
   </div>
 </header>
 
+<nav class="mode-bar" aria-label="切換工具">
+  <div class="seg">
+    <button id="mPdf" class="on" aria-pressed="true"><span data-icon="file"></span>PDF 工具</button>
+    <button id="mAudio" aria-pressed="false"><span data-icon="music"></span>影音轉 MP3</button>
+  </div>
+</nav>
+
 <div class="lib-error" id="libError">⚠️ 無法載入 PDF 元件庫（pdf-lib / pdf.js），請確認網路連線後重新整理頁面。元件庫只需載入一次，載入後即可離線使用。</div>
 
 <main class="layout">
@@ -356,7 +373,6 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
           <button class="btn" id="btnAdd" style="flex:1"><span data-icon="upload"></span>加入檔案</button>
           <button class="btn ghost-accent" id="btnLayout" style="flex:1" title="多張圖片排版、調整大小後輸出 PDF"><span data-icon="printer"></span>圖片排版列印</button>
         </div>
-        <button class="btn block" id="btnAudio" title="把影片或音檔轉成 MP3、WAV"><span data-icon="music"></span>影片／音檔轉 MP3</button>
       </div>
     </section>
 
@@ -585,7 +601,6 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
       <div class="dz-actions">
         <button class="btn primary" id="dzAdd"><span data-icon="upload"></span>選擇檔案</button>
         <button class="btn ghost-accent" id="dzLayout"><span data-icon="printer"></span>圖片排版列印</button>
-        <button class="btn" id="dzAudio"><span data-icon="music"></span>影片／音檔轉 MP3</button>
       </div>
       <div class="features">
         <div class="feature"><b>🔒 檔案不上傳</b>所有處理都在你的瀏覽器記憶體裡完成，關掉分頁就消失。</div>
@@ -597,6 +612,38 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
     <div class="grid" id="grid" aria-label="頁面縮圖"></div>
   </section>
 </main>
+
+<!-- 影音轉檔 -->
+<section class="audio-page" id="audio" aria-label="影片／音檔轉 MP3" hidden>
+  <div class="panel">
+    <div class="modal-body">
+      <div class="dropzone" id="audAdd" role="button" tabindex="0">
+        <div class="big" data-icon="music"></div>
+        <h2>選擇影片或音檔</h2>
+        <p>支援 MP4、MOV、MKV、WebM、M4A、WAV，2 GB 也可以</p>
+      </div>
+      <ul class="aud-list" id="audList"></ul>
+      <div class="row">
+        <label class="field"><span>輸出格式</span>
+          <select id="audFmt"><option value="mp3" selected>MP3</option><option value="wav">WAV（不壓縮，檔案大）</option><option value="copy">原始聲音（不重新壓縮）</option></select>
+        </label>
+        <label class="field" id="audQField"><span>音質</span>
+          <select id="audQ">
+            <option value="speech" selected>語音（逐字稿用）</option>
+            <option value="128">一般（128 kbps）</option>
+            <option value="192">高音質（192 kbps）</option>
+            <option value="320">最高音質（320 kbps）</option>
+          </select>
+        </label>
+      </div>
+      <p class="hint" id="audHint"></p>
+      <div id="audProg" aria-live="polite" hidden><div class="hint" id="audProgText"></div><div class="bar" style="margin-top:6px"><i id="audBar"></i></div></div>
+      <button class="btn primary block" id="audGo" disabled><span data-icon="download"></span>開始轉檔</button>
+      <button class="btn block" id="audCancel" hidden>取消轉檔</button>
+    </div>
+  </div>
+</section>
+<input type="file" id="audInput" multiple accept="video/*,audio/*,.mkv,.m4a,.flac,.ts" hidden>
 
 <footer>
   PDF 工具箱・所有檔案只在你的裝置上處理・<a href="#" id="footHelp">如何確認檔案沒有被上傳？</a>
@@ -665,7 +712,7 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
       </ul>
       <h3>影片／音檔轉 MP3</h3>
       <ul>
-        <li>按「影片／音檔轉 MP3」，選影片或音檔後按「開始轉檔」，完成會自動下載。檔案是一段一段讀的，1、2 GB 的影片也可以。</li>
+        <li>在最上面切到「影音轉 MP3」，選影片或音檔後按「開始轉檔」，完成會自動下載。檔案是一段一段讀的，1、2 GB 的影片也可以。</li>
         <li>要做語音轉文字選「語音」，檔案最小；聽音樂選「一般」或「高音質」。</li>
         <li>支援 MP4、MOV、MKV、WebM、MP3、M4A、WAV、FLAC、OGG 等常見格式。用手機轉檔時請讓螢幕停在這個網頁。</li>
       </ul>
@@ -790,37 +837,6 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
   </div>
 </div>
 <input type="file" id="layInput" multiple accept="image/*" hidden>
-
-<!-- 影音轉檔 -->
-<div class="overlay" id="audio" role="dialog" aria-modal="true" aria-label="影片／音檔轉 MP3">
-  <div class="modal">
-    <div class="modal-head"><span data-icon="music"></span>影片／音檔轉 MP3<button class="icon-btn x" id="audClose" title="關閉" aria-label="關閉" data-icon="x"></button></div>
-    <div class="modal-body">
-      <button class="btn block" id="audAdd"><span data-icon="plus"></span>選擇影片或音檔</button>
-      <ul class="aud-list" id="audList"></ul>
-      <div class="row">
-        <label class="field"><span>輸出格式</span>
-          <select id="audFmt"><option value="mp3" selected>MP3</option><option value="wav">WAV（不壓縮，檔案大）</option><option value="copy">原始聲音（不重新壓縮）</option></select>
-        </label>
-        <label class="field" id="audQField"><span>音質</span>
-          <select id="audQ">
-            <option value="speech" selected>語音（逐字稿用）</option>
-            <option value="128">一般（128 kbps）</option>
-            <option value="192">高音質（192 kbps）</option>
-            <option value="320">最高音質（320 kbps）</option>
-          </select>
-        </label>
-      </div>
-      <p class="hint" id="audHint"></p>
-      <div id="audProg" aria-live="polite" hidden><div class="hint" id="audProgText"></div><div class="bar" style="margin-top:6px"><i id="audBar"></i></div></div>
-    </div>
-    <div class="modal-foot">
-      <button class="btn" id="audCancel" hidden>取消轉檔</button>
-      <button class="btn primary" id="audGo" disabled><span data-icon="download"></span>開始轉檔</button>
-    </div>
-  </div>
-</div>
-<input type="file" id="audInput" multiple accept="video/*,audio/*,.mkv,.m4a,.flac,.ts" hidden>
 
 <!-- 密碼 -->
 <div class="overlay" id="pwModal" role="dialog" aria-modal="true" aria-label="輸入密碼">
@@ -1808,10 +1824,7 @@ $('#pvDel').onclick = () => {
   if (!S.pages.length) return closeModal($('#preview'));
   pv.i = Math.min(pv.i, S.pages.length - 1); drawPreview();
 };
-function closeModal(m) {
-  if (m.id === 'audio' && A.running) { toast('轉檔中，要停止請按「取消轉檔」', 'warn'); return; }
-  m.classList.remove('show');
-}
+function closeModal(m) { m.classList.remove('show'); }
 $$('.overlay [data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.closest('.overlay'))));
 $$('#preview, #help, #addMenu').forEach(o => o.addEventListener('click', e => { if (e.target === o) closeModal(o); }));
 const openHelp = (e, privacy) => {
@@ -2647,7 +2660,7 @@ $('#layToWork').onclick = () => layExport(true);
  *  Mediabunny 從硬碟分段讀檔，只解碼聲音，所以 2 GB 的影片也不會整個放進記憶體
  * ============================================================ */
 const A = { items: [], conv: null, running: false, stop: false };
-const audOpen = () => $('#audio').classList.contains('show');
+const audOpen = () => !$('#audio').hidden;
 const isMediaFile = f => /^(audio|video)\//.test(f.type) || /\.(mp4|m4v|mov|mkv|webm|ts|3gp|mp3|m4a|aac|wav|flac|ogg|oga|opus)$/i.test(f.name);
 const fmtTime = t => { t = Math.round(t); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = String(t % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`; };
 const audSpeech = () => $('#audFmt').value === 'mp3' && $('#audQ').value === 'speech';
@@ -2673,7 +2686,9 @@ function renderAudio() {
     : fmt === 'wav' ? '不壓縮的聲音，適合剪輯軟體使用。'
     : audSpeech() ? '單聲道、16 kHz、64 kbps，適合拿去做語音轉文字，1 小時約 27 MB。' : '保留立體聲，適合聽音樂或一般播放。';
   $('#audGo').disabled = A.running || !A.items.some(it => it.ready && !it.err && !it.out);
-  for (const id of ['#audAdd', '#audFmt', '#audQ']) $(id).disabled = A.running;
+  for (const id of ['#audFmt', '#audQ']) $(id).disabled = A.running;
+  $('#audAdd').setAttribute('aria-disabled', A.running);
+  $('#audGo').hidden = A.running;
   $('#audCancel').hidden = $('#audProg').hidden = !A.running;
 }
 const audInputOf = (M, file) => new M.Input({ source: new M.BlobSource(file), formats: M.ALL_FORMATS });
@@ -2763,11 +2778,18 @@ async function audRun() {
   if (A.stop) toast('已取消轉檔');
   else if (ok) toast(ok === 1 ? '轉檔完成，已開始下載' : `${ok} 個檔案轉檔完成，已開始下載`, 'ok');
 }
-function openAudio() { $('#audio').classList.add('show'); renderAudio(); loadMedia().catch(e => toast(e.message, 'error', 6000)); }
-$('#btnAudio').onclick = openAudio;
-$('#dzAudio').onclick = e => { e.stopPropagation(); openAudio(); };
-$('#audClose').onclick = () => closeModal($('#audio'));
-$('#audAdd').onclick = () => $('#audInput').click();
+// 切換 PDF 工具／影音轉檔；兩邊的內容都會保留，轉檔時切回 PDF 也會繼續
+function setMode(audio) {
+  $('#audio').hidden = !audio; $('main.layout').hidden = audio;
+  for (const [id, on] of [['#mPdf', !audio], ['#mAudio', audio]]) { $(id).classList.toggle('on', on); $(id).setAttribute('aria-pressed', on); }
+  scrollTo(0, 0);
+  if (audio) { renderAudio(); loadMedia().catch(e => toast(e.message, 'error', 6000)); }
+}
+$('#mPdf').onclick = () => setMode(false);
+$('#mAudio').onclick = () => setMode(true);
+const audPick = () => { if (!A.running) $('#audInput').click(); };
+$('#audAdd').onclick = audPick;
+$('#audAdd').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); audPick(); } };
 $('#audInput').onchange = e => { audAddFiles(e.target.files); e.target.value = ''; };
 $('#audGo').onclick = audRun;
 $('#audCancel').onclick = () => { A.stop = true; A.conv?.cancel(); };
@@ -2821,13 +2843,13 @@ addEventListener('dragleave', e => { if (!hasFiles(e)) return; if (--dragDepth <
 addEventListener('drop', e => {
   if (!hasFiles(e)) return;
   e.preventDefault(); dragDepth = 0; $('#dragOverlay').classList.remove('show');
-  const files = [...e.dataTransfer.files], media = files.filter(isMediaFile);
-  if (layOpen()) layAddFiles(files);
-  else if (audOpen()) audAddFiles(files);
-  else {
-    if (media.length) { openAudio(); audAddFiles(media); } // 影片和音檔直接開轉檔視窗
-    if (media.length < files.length) addFiles(files.filter(f => !media.includes(f)));
-  }
+  const files = [...e.dataTransfer.files];
+  if (layOpen()) { layAddFiles(files); return; }
+  // PDF 和圖片放進 PDF 工具，影片和音檔放進轉檔，需要時自動切換
+  const isDoc = f => isPdfFile(f) || isImageFile(f);
+  const media = files.filter(f => audOpen() ? !isDoc(f) : isMediaFile(f)), docs = files.filter(f => !media.includes(f));
+  if (docs.length) { setMode(false); addFiles(docs); }
+  if (media.length) { setMode(true); audAddFiles(media); }
 });
 // 貼上截圖
 addEventListener('paste', e => {
@@ -2835,6 +2857,7 @@ addEventListener('paste', e => {
   const files = [...(e.clipboardData?.files || [])];
   if (files.length) {
     e.preventDefault();
+    if (audOpen()) setMode(false);
     (layOpen() ? layAddFiles : addFiles)(files.map((f, i) => f.name && f.name !== 'image.png' ? f : new File([f], `貼上的圖片${files.length > 1 ? '_' + (i + 1) : ''}.${(f.type.split('/')[1] || 'png')}`, { type: f.type })));
   }
 });
@@ -2865,7 +2888,7 @@ addEventListener('keydown', e => {
     }
     return;
   }
-  if (typing || $('.overlay.show')) return;
+  if (typing || audOpen() || $('.overlay.show')) return;
   if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
   else if (mod && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) { e.preventDefault(); redo(); }
   else if (mod && e.key.toLowerCase() === 'a' && S.pages.length && S.view === 'pages') { e.preventDefault(); selectBy('all'); }
