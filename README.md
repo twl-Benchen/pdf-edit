@@ -22,6 +22,7 @@
 - **解除密碼**：輸入密碼後存成不用密碼的 PDF，可一次處理多個，文字不會變成圖片
 - **設定密碼**：下載的 PDF 用 AES-256 加密
 - **PDF 轉 PNG／JPG**：150／300／600 dpi 高清圖片，可轉全部或只轉選取頁，多頁自動打包 ZIP
+- **影片／音檔轉 MP3**：取出影片裡的聲音，或把音檔轉成 MP3、WAV，2 GB 的影片也能在瀏覽器裡轉，另有適合語音轉文字的小檔設定
 - **拆分／擷取**：依頁碼範圍擷取，或每頁、每 N 頁、依原始檔案、自訂分組拆分成 ZIP
 - **浮水印**：支援中文，可調大小、角度、顏色、透明度，置中或平鋪
 - **頁碼**：6 種格式、6 種位置，可設定封面不編號
@@ -36,7 +37,7 @@
 
 ## 如何確認檔案沒有被上傳？
 
-- 網頁只會從 cdnjs、jsDelivr、unpkg 下載 [pdf-lib](https://pdf-lib.js.org/)、[pdf.js](https://mozilla.github.io/pdf.js/) 與 [qpdf](https://github.com/qpdf/qpdf)（[WebAssembly 版](https://github.com/neslinesli93/qpdf-wasm)）三個開源元件庫的程式碼。
+- 網頁只會從 cdnjs、jsDelivr、unpkg 下載 [pdf-lib](https://pdf-lib.js.org/)、[pdf.js](https://mozilla.github.io/pdf.js/)、[qpdf](https://github.com/qpdf/qpdf)（[WebAssembly 版](https://github.com/neslinesli93/qpdf-wasm)）與 [Mediabunny](https://github.com/Vanilagy/mediabunny)（含 LAME MP3 編碼器）四個開源元件庫的程式碼。
 - 頁面載入後關掉網路，一樣可以合併、下載。
 - 按 F12 打開開發者工具的 Network 分頁，處理檔案時不會出現任何上傳請求。
 

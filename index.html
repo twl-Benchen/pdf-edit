@@ -273,6 +273,16 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
 .lay-bar select{width:auto;max-width:138px;min-height:34px;padding:3px 6px;font-size:13px}
 .lay-item.fill{overflow:hidden}
 
+/* ---------- 影音轉檔 ---------- */
+.modal-body .aud-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.modal-body .aud-list:empty{display:none}
+.modal-body .aud-list li{display:flex;align-items:center;gap:10px;margin:0;padding:9px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)}
+.aud-list .info{flex:1;min-width:0}
+.aud-list .name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aud-list .meta{font-size:12.5px;color:var(--muted)}
+.aud-list .bad .meta{color:var(--danger)}
+.aud-list .done .meta{color:var(--ok)}
+
 /* ---------- responsive ---------- */
 @media (max-width:980px){
   .layout{grid-template-columns:1fr;padding:16px;gap:14px}
@@ -346,6 +356,7 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
           <button class="btn" id="btnAdd" style="flex:1"><span data-icon="upload"></span>加入檔案</button>
           <button class="btn ghost-accent" id="btnLayout" style="flex:1" title="多張圖片排版、調整大小後輸出 PDF"><span data-icon="printer"></span>圖片排版列印</button>
         </div>
+        <button class="btn block" id="btnAudio" title="把影片或音檔轉成 MP3、WAV"><span data-icon="music"></span>影片／音檔轉 MP3</button>
       </div>
     </section>
 
@@ -574,6 +585,7 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
       <div class="dz-actions">
         <button class="btn primary" id="dzAdd"><span data-icon="upload"></span>選擇檔案</button>
         <button class="btn ghost-accent" id="dzLayout"><span data-icon="printer"></span>圖片排版列印</button>
+        <button class="btn" id="dzAudio"><span data-icon="music"></span>影片／音檔轉 MP3</button>
       </div>
       <div class="features">
         <div class="feature"><b>🔒 檔案不上傳</b>所有處理都在你的瀏覽器記憶體裡完成，關掉分頁就消失。</div>
@@ -651,6 +663,12 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
         <li>「常用尺寸」可以直接套 1 吋、2 吋證件照或名片大小，圖片會裁切填滿；按「排滿一頁」會用同樣尺寸複製排滿整張紙。</li>
         <li>完成後可直接下載 PDF，或加入工作區和其他檔案一起合併。</li>
       </ul>
+      <h3>影片／音檔轉 MP3</h3>
+      <ul>
+        <li>按「影片／音檔轉 MP3」，選影片或音檔後按「開始轉檔」，完成會自動下載。檔案是一段一段讀的，1、2 GB 的影片也可以。</li>
+        <li>要做語音轉文字選「語音」，檔案最小；聽音樂選「一般」或「高音質」。</li>
+        <li>支援 MP4、MOV、MKV、WebM、MP3、M4A、WAV、FLAC、OGG 等常見格式。用手機轉檔時請讓螢幕停在這個網頁。</li>
+      </ul>
       <h3>PDF 轉成 PNG／JPG 圖片</h3>
       <ul>
         <li>在「輸出」選圖片格式與清晰度（建議 300 dpi），按「全部存成 PNG」，或先選取頁面再按「選取頁存成 PNG」。</li>
@@ -681,7 +699,7 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
       </ul>
       <h3 id="privacyTitle">如何確認檔案沒有被上傳？</h3>
       <ul>
-        <li>網頁只會從 cdnjs、jsDelivr、unpkg 下載三個開源元件庫（pdf-lib、pdf.js、qpdf）的<b>程式碼</b>，你的檔案不會被送出。</li>
+        <li>網頁只會從 cdnjs、jsDelivr、unpkg 下載四個開源元件庫（pdf-lib、pdf.js、qpdf、Mediabunny）的<b>程式碼</b>，你的檔案不會被送出。</li>
         <li>自己驗證：頁面載入後<b>關掉 Wi-Fi／拔網路線</b>，工具一樣能合併與下載。</li>
         <li>或按 <kbd>F12</kbd> 打開開發者工具的「Network／網路」分頁，加入檔案與下載時不會出現任何上傳請求。</li>
         <li>全部程式碼都在同一個 index.html 裡，可以直接打開檢查。</li>
@@ -773,6 +791,37 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
 </div>
 <input type="file" id="layInput" multiple accept="image/*" hidden>
 
+<!-- 影音轉檔 -->
+<div class="overlay" id="audio" role="dialog" aria-modal="true" aria-label="影片／音檔轉 MP3">
+  <div class="modal">
+    <div class="modal-head"><span data-icon="music"></span>影片／音檔轉 MP3<button class="icon-btn x" id="audClose" title="關閉" aria-label="關閉" data-icon="x"></button></div>
+    <div class="modal-body">
+      <button class="btn block" id="audAdd"><span data-icon="plus"></span>選擇影片或音檔</button>
+      <ul class="aud-list" id="audList"></ul>
+      <div class="row">
+        <label class="field"><span>輸出格式</span>
+          <select id="audFmt"><option value="mp3" selected>MP3</option><option value="wav">WAV（不壓縮，檔案大）</option><option value="copy">原始聲音（不重新壓縮）</option></select>
+        </label>
+        <label class="field" id="audQField"><span>音質</span>
+          <select id="audQ">
+            <option value="speech" selected>語音（逐字稿用）</option>
+            <option value="128">一般（128 kbps）</option>
+            <option value="192">高音質（192 kbps）</option>
+            <option value="320">最高音質（320 kbps）</option>
+          </select>
+        </label>
+      </div>
+      <p class="hint" id="audHint"></p>
+      <div id="audProg" aria-live="polite" hidden><div class="hint" id="audProgText"></div><div class="bar" style="margin-top:6px"><i id="audBar"></i></div></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" id="audCancel" hidden>取消轉檔</button>
+      <button class="btn primary" id="audGo" disabled><span data-icon="download"></span>開始轉檔</button>
+    </div>
+  </div>
+</div>
+<input type="file" id="audInput" multiple accept="video/*,audio/*,.mkv,.m4a,.flac,.ts" hidden>
+
 <!-- 密碼 -->
 <div class="overlay" id="pwModal" role="dialog" aria-modal="true" aria-label="輸入密碼">
   <form class="modal" id="pwForm" style="width:min(400px,100%)">
@@ -800,7 +849,8 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
 'use strict';
 /* ============================================================
  *  PDF 工具箱 — 所有處理都在瀏覽器內完成，不會上傳任何檔案。
- *  使用的開源元件庫：pdf-lib（編輯/輸出）、pdf.js（縮圖/預覽）
+ *  使用的開源元件庫：pdf-lib（編輯/輸出）、pdf.js（縮圖/預覽）、
+ *  qpdf（密碼）、Mediabunny（影音轉檔）
  * ============================================================ */
 
 /* ---------- 小工具 ---------- */
@@ -854,6 +904,7 @@ const ICONS = {
   crop: '<path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>',
   tile: '<rect x="3" y="3" width="5" height="6" rx="1"/><rect x="10" y="3" width="5" height="6" rx="1"/><rect x="17" y="3" width="4" height="6" rx="1"/><rect x="3" y="12" width="5" height="6" rx="1"/><rect x="10" y="12" width="5" height="6" rx="1"/><rect x="17" y="12" width="4" height="6" rx="1"/>',
   same: '<path d="M4 7h16M4 12h16M4 17h16"/><path d="m17 4 3 3-3 3"/>',
+  music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
   expand: '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
 };
 const ic = name => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`;
@@ -951,7 +1002,38 @@ function loadQpdf() {
   })();
 }
 // 先在背景載好，之後斷網也能處理密碼
-libsReady.then(() => setTimeout(() => loadQpdf().catch(() => {}), 1500), () => {});
+libsReady.then(() => setTimeout(() => loadQpdf().catch(() => {}).then(() => loadMedia().catch(() => {})), 1500), () => {});
+
+/* Mediabunny（讀寫影音檔）和它的 MP3 編碼器（LAME）：只處理聲音，畫面會略過 */
+const MEDIA_SRC = ['https://cdn.jsdelivr.net/npm/', 'https://unpkg.com/'];
+const MEDIA_FILES = [
+  ['mediabunny@1.66.8/dist/bundles/mediabunny.min.cjs', 'sha384-SEF8MimGKMKovEV20DE+ckATffpoq8mXBJjyUnk59WDyoLKPyHvMeAj8edRsJ0W9'],
+  ['@mediabunny/mp3-encoder@1.66.8/dist/bundles/mediabunny-mp3-encoder.min.js', 'sha384-Z81J/QmPJwoGuakRXOmgBTkW/8KN/L2TXCStRcF2WIDF1cRSIMJiv2rqv1Qb7cSY'],
+];
+let mediaLib = null;
+async function loadMediaFile([path, integrity]) {
+  for (const base of MEDIA_SRC) {
+    try {
+      const res = await fetch(base + path, { integrity, referrerPolicy: 'no-referrer' });
+      if (!res.ok) continue;
+      // CDN 給 .cjs 的檔案類型瀏覽器不會當成程式執行，所以先抓下來再載入
+      const url = URL.createObjectURL(new Blob([await res.arrayBuffer()], { type: 'text/javascript' }));
+      try { await loadScript(url); } finally { URL.revokeObjectURL(url); }
+      return;
+    } catch { /* 換下一個來源 */ }
+  }
+  throw new Error('轉檔元件無法載入，請確認網路連線後再試');
+}
+function loadMedia() {
+  return mediaLib ||= (async () => {
+    try {
+      if (!window.Mediabunny) await loadMediaFile(MEDIA_FILES[0]);
+      if (!window.MediabunnyMp3Encoder) await loadMediaFile(MEDIA_FILES[1]);
+      if (!(await Mediabunny.canEncodeAudio('mp3'))) MediabunnyMp3Encoder.registerMp3Encoder();
+      return window.Mediabunny;
+    } catch (e) { mediaLib = null; throw e; } // 下次需要時再試
+  })();
+}
 // 執行一次 qpdf；每次都用新的執行個體，用完就釋放記憶體
 async function runQpdf(bytes, args, wantOut = true) {
   const { create, wasmUrl } = await loadQpdf();
@@ -1726,7 +1808,10 @@ $('#pvDel').onclick = () => {
   if (!S.pages.length) return closeModal($('#preview'));
   pv.i = Math.min(pv.i, S.pages.length - 1); drawPreview();
 };
-function closeModal(m) { m.classList.remove('show'); }
+function closeModal(m) {
+  if (m.id === 'audio' && A.running) { toast('轉檔中，要停止請按「取消轉檔」', 'warn'); return; }
+  m.classList.remove('show');
+}
 $$('.overlay [data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.closest('.overlay'))));
 $$('#preview, #help, #addMenu').forEach(o => o.addEventListener('click', e => { if (e.target === o) closeModal(o); }));
 const openHelp = (e, privacy) => {
@@ -2558,6 +2643,144 @@ $('#layDownload').onclick = () => layExport(false);
 $('#layToWork').onclick = () => layExport(true);
 
 /* ============================================================
+ *  影片／音檔轉 MP3
+ *  Mediabunny 從硬碟分段讀檔，只解碼聲音，所以 2 GB 的影片也不會整個放進記憶體
+ * ============================================================ */
+const A = { items: [], conv: null, running: false, stop: false };
+const audOpen = () => $('#audio').classList.contains('show');
+const isMediaFile = f => /^(audio|video)\//.test(f.type) || /\.(mp4|m4v|mov|mkv|webm|ts|3gp|mp3|m4a|aac|wav|flac|ogg|oga|opus)$/i.test(f.name);
+const fmtTime = t => { t = Math.round(t); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = String(t % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`; };
+const audSpeech = () => $('#audFmt').value === 'mp3' && $('#audQ').value === 'speech';
+// 估計輸出大小；原始聲音要看原檔，不估
+function audEstimate(it) {
+  if (!it.dur) return '';
+  const fmt = $('#audFmt').value;
+  if (fmt === 'copy') return '';
+  const bytesPerSec = fmt === 'wav' ? it.rate * Math.min(it.ch, 2) * 2 : (audSpeech() ? 64 : +$('#audQ').value) * 125;
+  return '，轉完約 ' + fmtSize(it.dur * bytesPerSec);
+}
+function renderAudio() {
+  $('#audList').innerHTML = A.items.map(it => {
+    const meta = it.err ? esc(it.err) : it.out ? `完成，${esc(it.out.name)}（${fmtSize(it.out.blob.size)}）`
+      : fmtSize(it.file.size) + (it.dur ? `・${fmtTime(it.dur)}${audEstimate(it)}` : it.ready ? '' : '・讀取中…');
+    return `<li data-id="${it.id}" class="${it.err ? 'bad' : it.out ? 'done' : ''}"><div class="info"><div class="name" title="${esc(it.file.name)}">${esc(it.file.name)}</div><div class="meta">${meta}</div></div>` +
+      (it.out ? `<button class="mini" data-act="save" title="再下載一次" aria-label="再下載一次">${ic('download')}</button>` : '') +
+      `<button class="mini del" data-act="del" title="移除" aria-label="移除"${A.running ? ' disabled' : ''}>${ic('x')}</button></li>`;
+  }).join('');
+  const fmt = $('#audFmt').value;
+  $('#audQField').hidden = fmt !== 'mp3';
+  $('#audHint').textContent = fmt === 'copy' ? '直接取出檔案裡的聲音，速度最快，音質不變。影片裡的聲音通常會存成 M4A。'
+    : fmt === 'wav' ? '不壓縮的聲音，適合剪輯軟體使用。'
+    : audSpeech() ? '單聲道、16 kHz、64 kbps，適合拿去做語音轉文字，1 小時約 27 MB。' : '保留立體聲，適合聽音樂或一般播放。';
+  $('#audGo').disabled = A.running || !A.items.some(it => it.ready && !it.err && !it.out);
+  for (const id of ['#audAdd', '#audFmt', '#audQ']) $(id).disabled = A.running;
+  $('#audCancel').hidden = $('#audProg').hidden = !A.running;
+}
+const audInputOf = (M, file) => new M.Input({ source: new M.BlobSource(file), formats: M.ALL_FORMATS });
+async function audAddFiles(fileList) {
+  if (A.running) { toast('轉檔中，完成後再加入其他檔案', 'warn'); return; }
+  const added = [...fileList].map(file => ({ id: newId('a'), file, dur: 0, rate: 0, ch: 0, ready: false, err: '', out: null }));
+  if (!added.length) return;
+  A.items.push(...added); renderAudio();
+  for (const it of added) {
+    let input;
+    try {
+      const M = await loadMedia();
+      input = audInputOf(M, it.file);
+      if (!(await input.canRead())) throw new Error('無法讀取，格式不支援或檔案不完整');
+      const track = await input.getPrimaryAudioTrack();
+      if (!track) throw new Error('這個檔案裡沒有聲音');
+      it.rate = await track.getSampleRate(); it.ch = await track.getNumberOfChannels();
+      it.dur = (await input.getDurationFromMetadata([track])) || (await track.computeDuration());
+    } catch (e) { console.error(e); it.err = /[\u4e00-\u9fff]/.test(e?.message) ? e.message : '無法讀取，格式不支援或檔案不完整'; }
+    finally { input?.dispose(); }
+    it.ready = true; renderAudio();
+  }
+}
+// 轉一個檔案，回傳 {blob, name}
+async function audConvert(it, onProgress) {
+  const M = await loadMedia(), fmt = $('#audFmt').value, speech = audSpeech(), kbps = +$('#audQ').value;
+  const input = audInputOf(M, it.file);
+  try {
+    const track = await input.getPrimaryAudioTrack();
+    let format, ext = fmt, audio;
+    if (fmt === 'copy') {
+      const codec = await track.getCodec();
+      [format, ext] = codec === 'aac' ? [new M.Mp4OutputFormat(), 'm4a'] : codec === 'mp3' ? [new M.Mp3OutputFormat(), 'mp3']
+        : codec === 'opus' || codec === 'vorbis' ? [new M.OggOutputFormat(), 'ogg'] : codec === 'flac' ? [new M.FlacOutputFormat(), 'flac']
+        : /^pcm-/.test(codec) ? [new M.WavOutputFormat(), 'wav'] : [];
+      if (!format) throw new Error('這種聲音格式無法直接取出，請改選 MP3');
+      audio = {};
+    } else if (fmt === 'wav') {
+      format = new M.WavOutputFormat();
+      audio = { codec: 'pcm-s16', numberOfChannels: Math.min(it.ch, 2) };
+    } else {
+      format = new M.Mp3OutputFormat();
+      audio = speech ? { codec: 'mp3', numberOfChannels: 1, sampleRate: 16000, bitrate: 64000, forceTranscode: true }
+        : { codec: 'mp3', numberOfChannels: Math.min(it.ch, 2), sampleRate: [32000, 44100, 48000].includes(it.rate) ? it.rate : 48000, bitrate: kbps * 1000, forceTranscode: true };
+    }
+    const target = new M.BufferTarget();
+    // tags 留空：不把原影片的拍攝地點等資訊帶進去
+    const conv = A.conv = await M.Conversion.init({
+      input, output: new M.Output({ format, target }), video: { discard: true },
+      audio: t => t.id === track.id ? audio : { discard: true }, tags: {}, showWarnings: false,
+    });
+    if (A.stop) throw new M.ConversionCanceledError();
+    if (!conv.isValid) throw new Error(window.AudioDecoder ? '這個瀏覽器無法解讀這種聲音格式' : '這個瀏覽器太舊，請更新或改用 Chrome、Edge');
+    conv.onProgress = onProgress;
+    await conv.execute();
+    return { blob: new Blob([target.buffer], { type: format.mimeType }), name: it.file.name.replace(/\.[^.]+$/, '') + '.' + ext };
+  } finally { A.conv = null; input.dispose(); }
+}
+async function audRun() {
+  const todo = A.items.filter(it => it.ready && !it.err && !it.out);
+  if (!todo.length || A.running) return;
+  A.running = true; A.stop = false; $('#audBar').style.width = '0'; renderAudio();
+  // 手機螢幕關掉會讓轉檔暫停，轉檔時請系統保持螢幕開著
+  let lock = null;
+  const keepOn = async () => { if (A.running && document.visibilityState === 'visible') try { lock = await navigator.wakeLock.request('screen'); } catch { /* 不支援就算了 */ } };
+  document.addEventListener('visibilitychange', keepOn); await keepOn();
+  let ok = 0;
+  for (const [i, it] of todo.entries()) {
+    const head = todo.length > 1 ? `（${i + 1}/${todo.length}）` : '', t0 = performance.now();
+    const show = p => {
+      const left = p > .03 ? (performance.now() - t0) / 1000 * (1 - p) / p : 0;
+      $('#audProgText').textContent = `轉檔中${head} ${Math.floor(p * 100)}%${left > 1 ? `，大約還要 ${fmtTime(left)}` : ''}`;
+      $('#audBar').style.width = p * 100 + '%';
+    };
+    show(0);
+    try {
+      it.out = await audConvert(it, show);
+      downloadBlob(it.out.blob, it.out.name); ok++;
+    } catch (e) {
+      if (A.stop) break;
+      console.error(e); it.err = '轉檔失敗：' + (e && e.message ? e.message : e);
+    }
+    renderAudio();
+  }
+  A.running = false; document.removeEventListener('visibilitychange', keepOn); lock?.release().catch(() => {});
+  renderAudio();
+  if (A.stop) toast('已取消轉檔');
+  else if (ok) toast(ok === 1 ? '轉檔完成，已開始下載' : `${ok} 個檔案轉檔完成，已開始下載`, 'ok');
+}
+function openAudio() { $('#audio').classList.add('show'); renderAudio(); loadMedia().catch(e => toast(e.message, 'error', 6000)); }
+$('#btnAudio').onclick = openAudio;
+$('#dzAudio').onclick = e => { e.stopPropagation(); openAudio(); };
+$('#audClose').onclick = () => closeModal($('#audio'));
+$('#audAdd').onclick = () => $('#audInput').click();
+$('#audInput').onchange = e => { audAddFiles(e.target.files); e.target.value = ''; };
+$('#audGo').onclick = audRun;
+$('#audCancel').onclick = () => { A.stop = true; A.conv?.cancel(); };
+$('#audList').onclick = e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const it = A.items.find(x => x.id === b.closest('li').dataset.id); if (!it) return;
+  if (b.dataset.act === 'save') downloadBlob(it.out.blob, it.out.name);
+  else { A.items = A.items.filter(x => x !== it); renderAudio(); }
+};
+// 換了格式或音質，轉過的檔案可以再轉一次
+for (const id of ['#audFmt', '#audQ']) $(id).onchange = () => { A.items.forEach(it => { it.out = null; if (/^轉檔失敗/.test(it.err)) it.err = ''; }); renderAudio(); };
+
+/* ============================================================
  *  事件綁定
  * ============================================================ */
 // iOS 的選檔選單本來就有「照片圖庫」，電腦也不用分，只有 Android 等觸控裝置要先問
@@ -2598,7 +2821,13 @@ addEventListener('dragleave', e => { if (!hasFiles(e)) return; if (--dragDepth <
 addEventListener('drop', e => {
   if (!hasFiles(e)) return;
   e.preventDefault(); dragDepth = 0; $('#dragOverlay').classList.remove('show');
-  if (layOpen()) layAddFiles(e.dataTransfer.files); else addFiles(e.dataTransfer.files);
+  const files = [...e.dataTransfer.files], media = files.filter(isMediaFile);
+  if (layOpen()) layAddFiles(files);
+  else if (audOpen()) audAddFiles(files);
+  else {
+    if (media.length) { openAudio(); audAddFiles(media); } // 影片和音檔直接開轉檔視窗
+    if (media.length < files.length) addFiles(files.filter(f => !media.includes(f)));
+  }
 });
 // 貼上截圖
 addEventListener('paste', e => {
@@ -2643,7 +2872,7 @@ addEventListener('keydown', e => {
   else if ((e.key === 'Delete' || e.key === 'Backspace') && S.selected.size) { e.preventDefault(); deletePages(selectedIds()); }
   else if (e.key.toLowerCase() === 'r' && !mod && S.selected.size) rotatePages(selectedIds(), e.shiftKey ? -90 : 90);
 });
-addEventListener('beforeunload', e => { if (S.pages.length || L.items.length) { e.preventDefault(); e.returnValue = ''; } });
+addEventListener('beforeunload', e => { if (S.pages.length || L.items.length || A.running) { e.preventDefault(); e.returnValue = ''; } });
 
 render();
 </script>
