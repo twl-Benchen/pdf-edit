@@ -289,6 +289,10 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
 .aud-list .bad .meta{color:var(--danger)}
 .aud-list .done .meta{color:var(--ok)}
 
+.zip-result{display:flex;flex-direction:column;gap:8px}
+.zip-result .name,.zip-result .meta{white-space:normal;overflow-wrap:anywhere}
+.zip-bad{display:flex;flex-direction:column;gap:10px;padding:10px 12px;border-radius:10px;background:var(--warn-soft);font-size:14px}
+
 /* ---------- responsive ---------- */
 @media (max-width:980px){
   .layout{grid-template-columns:1fr;padding:16px;gap:14px}
@@ -300,7 +304,8 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
 @media (max-width:640px){
   .mode-bar{padding:12px 16px 0}
   .mode-bar .seg{width:100%}
-  .mode-bar .seg button{flex:1;padding:5px 8px}
+  .mode-bar .seg button{flex:1;padding:5px 4px;font-size:14px}
+  .mode-bar .seg svg.i{display:none}
   .audio-page{padding:14px 16px}
   .brand p,.badge .txt-long{display:none}
   .features{grid-template-columns:1fr}
@@ -352,6 +357,7 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
 <nav class="mode-bar" aria-label="切換工具">
   <div class="seg">
     <button id="mPdf" class="on" aria-pressed="true"><span data-icon="file"></span>PDF 工具</button>
+    <button id="mZip" aria-pressed="false"><span data-icon="fit"></span>壓縮 PDF</button>
     <button id="mAudio" aria-pressed="false"><span data-icon="music"></span>影音轉 MP3</button>
   </div>
 </nav>
@@ -613,6 +619,39 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
   </section>
 </main>
 
+<!-- 壓縮 PDF -->
+<section class="audio-page" id="zip" aria-label="壓縮 PDF" hidden>
+  <div class="panel">
+    <div class="modal-body">
+      <div class="dropzone" id="zipAdd" role="button" tabindex="0">
+        <div class="big" data-icon="fit"></div>
+        <h2>選擇要壓縮的 PDF</h2>
+        <p>檔案太大傳不上去時，壓到指定大小或拆成幾份</p>
+      </div>
+      <button class="btn block" id="zipUse" hidden><span data-icon="layers"></span>用「PDF 工具」裡整理好的頁面</button>
+      <ul class="aud-list" id="zipFile"></ul>
+      <div class="row">
+        <label class="field"><span>每份最大</span>
+          <select id="zipSize"><option value="5">5 MB</option><option value="10">10 MB</option><option value="20">20 MB</option><option value="30" selected>30 MB</option><option value="50">50 MB</option><option value="custom">自訂…</option></select>
+        </label>
+        <label class="field" id="zipCustomField" hidden><span>幾 MB</span><input type="number" id="zipCustom" value="25" min="0.1" step="any" inputmode="decimal"></label>
+        <label class="field"><span>拆成幾份</span><input type="number" id="zipN" value="1" min="1" step="1" inputmode="numeric"></label>
+      </div>
+      <p class="hint" id="zipHint" aria-live="polite"></p>
+      <p class="hint">會先只縮小圖片，文字、手寫筆跡和標記都保留。還是太大才把部分頁面轉成圖片，筆跡看得到，但那幾頁的文字不能選取。</p>
+      <div id="zipProg" aria-live="polite" hidden><div class="hint" id="zipProgText"></div><div class="bar" style="margin-top:6px"><i id="zipBar"></i></div></div>
+      <button class="btn primary block" id="zipGo" disabled><span data-icon="download"></span>開始壓縮</button>
+      <button class="btn block" id="zipCancel" hidden>取消壓縮</button>
+      <div class="zip-result" id="zipResult" aria-live="polite" hidden>
+        <b id="zipSum"></b>
+        <div class="zip-bad" id="zipBad" hidden><span id="zipBadText"></span><button class="btn block" id="zipMore"></button></div>
+        <ul class="aud-list" id="zipList"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+<input type="file" id="zipInput" accept="application/pdf,.pdf" hidden>
+
 <!-- 影音轉檔 -->
 <section class="audio-page" id="audio" aria-label="影片／音檔轉 MP3" hidden>
   <div class="panel">
@@ -709,6 +748,12 @@ footer{padding:24px 20px 40px;text-align:center;color:var(--muted);font-size:13p
         <li>點圖片選取後可拖曳移動、拉四個角縮放，或在下方輸入寬、高（公分）精確調整。</li>
         <li>「常用尺寸」可以直接套 1 吋、2 吋證件照或名片大小，圖片會裁切填滿；按「排滿一頁」會用同樣尺寸複製排滿整張紙。</li>
         <li>完成後可直接下載 PDF，或加入工作區和其他檔案一起合併。</li>
+      </ul>
+      <h3>壓縮 PDF</h3>
+      <ul>
+        <li>在最上面切到「壓縮 PDF」，選檔案、每份最大幾 MB、要拆成幾份，按「開始壓縮」，完成會自動下載。</li>
+        <li>大小是<b>每一份</b>的上限。拆份照頁碼順序，切的位置會讓每份大小接近，所以頁數不一定一樣多。</li>
+        <li>優先只縮小圖片。目標很小時才會把部分頁面轉成圖片，結果會寫出有幾頁。壓不到目標時會直接告訴你，並建議拆成幾份。</li>
       </ul>
       <h3>影片／音檔轉 MP3</h3>
       <ul>
@@ -1164,6 +1209,15 @@ async function openPdf(name, bytes) {
   } catch (e) { if (cancelled) { toast(`已略過「${name}」`); return null; } throw new Error('檔案可能已損毀或不是 PDF'); }
 }
 
+// 用 pdf-lib 開啟；有加密或損壞時先用 qpdf 處理，還是不行 lib 就是 null
+async function openLib(bytes, password) {
+  const open = b => PDFLib.PDFDocument.load(b, { updateMetadata: false });
+  try { return { lib: await open(bytes), bytes, unlocked: false }; }
+  catch {
+    try { bytes = await removePassword(bytes, password); return { lib: await open(bytes), bytes, unlocked: true }; }
+    catch (e) { console.warn('無法解密或解析', e); return { lib: null, bytes, unlocked: false }; }
+  }
+}
 async function registerSource(name, size, bytes, kind) {
   const id = newId('s');
   // pdf.js：用來畫縮圖、預覽，也負責開啟有密碼的檔案
@@ -1172,13 +1226,9 @@ async function registerSource(name, size, bytes, kind) {
   const { doc, password } = opened;
 
   // pdf-lib：負責實際的合併輸出；它不能讀加密檔，所以先用 qpdf 解密（也能修復部分損壞的檔案），還是不行才改用影像輸出
-  let lib = null, encrypted = false, unlocked = false;
-  const open = b => PDFLib.PDFDocument.load(b, { updateMetadata: false });
-  try { lib = await open(bytes); }
-  catch {
-    try { bytes = await removePassword(bytes, password); lib = await open(bytes); unlocked = true; }
-    catch (e) { encrypted = true; console.warn('無法解密或解析，改用影像輸出', e); }
-  }
+  let lib, unlocked;
+  ({ lib, unlocked, bytes } = await openLib(bytes, password));
+  const encrypted = !lib;
 
   const info = [];
   for (let i = 1; i <= doc.numPages; i++) {
@@ -2778,15 +2828,17 @@ async function audRun() {
   if (A.stop) toast('已取消轉檔');
   else if (ok) toast(ok === 1 ? '轉檔完成，已開始下載' : `${ok} 個檔案轉檔完成，已開始下載`, 'ok');
 }
-// 切換 PDF 工具／影音轉檔；兩邊的內容都會保留，轉檔時切回 PDF 也會繼續
-function setMode(audio) {
-  $('#audio').hidden = !audio; $('main.layout').hidden = audio;
-  for (const [id, on] of [['#mPdf', !audio], ['#mAudio', audio]]) { $(id).classList.toggle('on', on); $(id).setAttribute('aria-pressed', on); }
+// 切換 PDF 工具／壓縮／影音轉檔；每一頁的內容都會保留，處理中切走也會繼續
+function setMode(mode) {
+  $('#audio').hidden = mode !== 'audio'; $('#zip').hidden = mode !== 'zip'; $('main.layout').hidden = mode !== 'pdf';
+  for (const [id, m] of [['#mPdf', 'pdf'], ['#mZip', 'zip'], ['#mAudio', 'audio']]) { $(id).classList.toggle('on', m === mode); $(id).setAttribute('aria-pressed', m === mode); }
   scrollTo(0, 0);
-  if (audio) { renderAudio(); loadMedia().catch(e => toast(e.message, 'error', 6000)); }
+  if (mode === 'zip') renderZip();
+  if (mode === 'audio') { renderAudio(); loadMedia().catch(e => toast(e.message, 'error', 6000)); }
 }
-$('#mPdf').onclick = () => setMode(false);
-$('#mAudio').onclick = () => setMode(true);
+$('#mPdf').onclick = () => setMode('pdf');
+$('#mZip').onclick = () => setMode('zip');
+$('#mAudio').onclick = () => setMode('audio');
 const audPick = () => { if (!A.running) $('#audInput').click(); };
 $('#audAdd').onclick = audPick;
 $('#audAdd').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); audPick(); } };
@@ -2801,6 +2853,461 @@ $('#audList').onclick = e => {
 };
 // 換了格式或音質，轉過的檔案可以再轉一次
 for (const id of ['#audFmt', '#audQ']) $(id).onchange = () => { A.items.forEach(it => { it.out = null; if (/^轉檔失敗/.test(it.err)) it.err = ''; }); renderAudio(); };
+
+/* ============================================================
+ *  壓縮 PDF
+ *  1. 本來就夠小：只拆份，內容不動
+ *  2. 只重新壓縮 PDF 裡的圖片，文字、向量筆跡、註解都保留
+ *  3. 還不夠：從最省空間的頁面開始轉成圖片（筆跡會一起畫進去），到達目標就停
+ *  不會低於 100 dpi，再小手寫字就看不清楚了
+ * ============================================================ */
+const Z = { file: null, out: [], running: false, stop: false, need: 0 };
+const zipOpen = () => !$('#zip').hidden;
+const ZIP_TIERS = [
+  { dpi: 0, q: 0 }, { dpi: 250, q: .85 }, { dpi: 200, q: .8 }, { dpi: 170, q: .75 }, { dpi: 150, q: .7 }, { dpi: 125, q: .62 },
+  { dpi: 125, q: .62, page: 150, pq: .7 }, { dpi: 125, q: .62, page: 125, pq: .6 }, { dpi: 100, q: .5, page: 100, pq: .5 },
+];
+const zipCheck = () => { if (Z.stop) throw new Error('cancelled'); };
+const deflate = async b => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+const inflate = async b => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+// 頁面長邊的英寸數；太小或太大的頁面設定（例如用像素當尺寸）都當成一般紙張看待
+const paperInch = (w, h) => Math.min(13.4, Math.max(10, Math.max(w, h) / 72));
+const pdfName = s => PDFLib.PDFName.of(s);
+function streamOf(ctx, dict, bytes) { const d = dict.clone(ctx); d.delete(pdfName('Length')); return PDFLib.PDFRawStream.of(d, bytes); }
+
+// 走訪一個物件用得到的所有東西；skip 裡的頁面不走進去
+function pdfReach(ctx, map, starts, skip, hits) {
+  const { PDFRef, PDFDict, PDFArray, PDFStream } = PDFLib, seen = new Set(), stack = [...starts];
+  while (stack.length) {
+    const o = stack.pop();
+    if (o instanceof PDFRef) {
+      if (skip.has(o)) { hits?.add(o); continue; }
+      if (seen.has(o)) continue;
+      const v = map.get(o); if (!v) continue;
+      seen.add(o); stack.push(v);
+    } else if (o instanceof PDFStream) stack.push(o.dict);
+    else if (o instanceof PDFDict) for (const v of o.values()) stack.push(v);
+    else if (o instanceof PDFArray) for (const v of o.asArray()) stack.push(v);
+  }
+  return seen;
+}
+const objSize = o => o instanceof PDFLib.PDFStream ? o.getContentsSize() + 60 : 0;
+
+// 整理成容易拆份的樣子，內容不變
+async function zipPrepare(lib) {
+  const { PDFName, PDFDict, PDFArray, PDFRawStream, PDFRef } = PDFLib, ctx = lib.context;
+  const pages = lib.getPages(), refs = pages.map(p => p.ref);
+  const contentOf = page => {
+    const c = page.node.lookup(PDFName.of('Contents'));
+    const list = c instanceof PDFArray ? c.asArray().map(r => ctx.lookup(r)) : c ? [c] : [];
+    let s = '';
+    for (const x of list) {
+      const b = x instanceof PDFRawStream ? PDFLib.decodePDFRawStream(x).decode() : x.getUnencodedContents();
+      for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768));
+      s += '\n';
+    }
+    return s;
+  };
+  for (const p of pages) {
+    // 可繼承的屬性寫回每一頁，之後才能自由換頁面樹
+    for (const k of ['Resources', 'MediaBox', 'CropBox', 'Rotate']) {
+      const n = PDFName.of(k), v = p.node.getInheritableAttribute(n);
+      if (v && !p.node.get(n)) p.node.set(n, v);
+    }
+    for (const k of ['PieceInfo', 'Thumb']) p.node.delete(PDFName.of(k));
+    // 有些軟體讓全部頁面共用同一份圖片清單，只留這一頁真的用到的，拆份後才不會每份都帶著全部圖片
+    try {
+      const res = p.node.lookupMaybe(PDFName.of('Resources'), PDFDict), xo = res?.lookupMaybe(PDFName.of('XObject'), PDFDict);
+      if (!xo || xo.keys().length < 2) continue;
+      const used = new Set([...contentOf(p).matchAll(/\/([^\s/<>[\](){}%]+)\s+Do\b/g)].map(m => PDFName.of(m[1])));
+      const keep = xo.entries().filter(([k]) => used.has(k));
+      if (keep.length === xo.keys().length) continue;
+      // 沒有自己資源清單的表單會借用頁面的清單，這種就不動
+      if (keep.some(([, r]) => { const d = ctx.lookup(r)?.dict; return d?.lookup(PDFName.of('Subtype')) === PDFName.of('Form') && !d.has(PDFName.of('Resources')); })) continue;
+      const nx = ctx.obj({}); for (const [k, v] of keep) nx.set(k, v);
+      const nr = res.clone(ctx); nr.set(PDFName.of('XObject'), nx);
+      p.node.set(PDFName.of('Resources'), nr);
+    } catch (e) { console.warn('保留原本的資源清單', e); }
+  }
+  // 沒壓縮過的內容先壓縮，畫質不受影響
+  for (const [ref, o] of ctx.enumerateIndirectObjects()) {
+    if (!(o instanceof PDFRawStream) || o.contents.length < 400 || o.dict.has(PDFName.of('Filter')) || o.dict.lookup(PDFName.of('Type')) === PDFName.of('Metadata')) continue;
+    const z = await deflate(o.contents); if (z.length >= o.contents.length) continue;
+    const n = streamOf(ctx, o.dict, z); n.dict.set(PDFName.of('Filter'), PDFName.of('FlateDecode')); n.dict.delete(PDFName.of('DecodeParms'));
+    ctx.assign(ref, n);
+  }
+  // 每頁佔多少空間；好幾頁共用的平均分攤
+  const base = new Map(ctx.enumerateIndirectObjects()), all = new Set(refs), root = lib.catalog.get(PDFName.of('Pages')), count = new Map();
+  const reach = pages.map((p, i) => {
+    const skip = new Set(all); skip.delete(refs[i]); skip.add(root);
+    const node = p.node.clone(ctx); node.delete(PDFName.of('Parent'));
+    const s = pdfReach(ctx, base, [node], skip); s.delete(refs[i]);
+    for (const r of s) count.set(r, (count.get(r) || 0) + 1);
+    return s;
+  });
+  const weights = reach.map(s => { let t = 500; for (const r of s) t += objSize(base.get(r)) / count.get(r); return t; });
+  return { lib, ctx, base, refs, root, weights };
+}
+
+// 照頁碼順序切成 n 份，讓最大的那份盡量小
+function zipSplit(weights, n) {
+  const cut = cap => { const r = []; let sum = Infinity; weights.forEach((w, i) => { if (sum + w > cap) { r.push([]); sum = 0; } r.at(-1).push(i); sum += w; }); return r; };
+  let lo = Math.max(...weights), hi = weights.reduce((a, b) => a + b, 0) + 1;
+  for (let i = 0; i < 50; i++) { const mid = (lo + hi) / 2; if (cut(mid).length <= n) hi = mid; else lo = mid; }
+  const parts = cut(hi), sum = p => p.reduce((a, i) => a + weights[i], 0);
+  while (parts.length < n) { // 份數不夠時，把最大的一份再對半分
+    const k = parts.reduce((b, p, i) => p.length > 1 && (b < 0 || sum(p) > sum(parts[b])) ? i : b, -1), p = parts[k], half = sum(p) / 2;
+    let m = 0, s = 0; while (m < p.length - 1 && (m === 0 || s + weights[p[m]] / 2 < half)) s += weights[p[m++]];
+    parts.splice(k, 1, p.slice(0, m), p.slice(m));
+  }
+  return parts;
+}
+
+/* ---------- 圖片重新壓縮 ---------- */
+// 拿掉 EXIF 方向和色彩描述檔，讓瀏覽器照原始數值解碼（PDF 本來就不看這兩個）
+function bareJpeg(b) {
+  const keep = [b.subarray(0, 2)]; let i = 2, comps = 0;
+  while (i + 4 < b.length && b[i] === 0xFF) {
+    const m = b[i + 1]; if (m === 0xFF) { i++; continue; }
+    const len = b[i + 2] << 8 | b[i + 3];
+    if (m >= 0xC0 && m <= 0xCF && ![0xC4, 0xC8, 0xCC].includes(m)) comps = b[i + 9];
+    if (m !== 0xE1 && m !== 0xE2) keep.push(b.subarray(i, i + 2 + len));
+    i += 2 + len; if (m === 0xDA) break;
+  }
+  keep.push(b.subarray(i));
+  return { blob: new Blob(keep, { type: 'image/jpeg' }), comps };
+}
+// 顏色空間有幾個色版；看不懂的回傳 0，圖片就保持原樣
+function csComps(ctx, cs) {
+  const N = pdfName; cs = ctx.lookup(cs);
+  if (cs === N('DeviceRGB')) return 3;
+  if (cs === N('DeviceGray')) return 1;
+  if (cs instanceof PDFLib.PDFArray) {
+    const t = cs.lookup(0);
+    if (t === N('CalRGB')) return 3;
+    if (t === N('CalGray')) return 1;
+    if (t === N('ICCBased')) { const n = cs.lookup(1)?.dict?.lookup(N('N'))?.asNumber?.(); return n === 3 || n === 1 ? n : 0; }
+  }
+  return 0;
+}
+// 讀出 8 位元的原始像素（處理 PNG／TIFF 預測）
+async function rawPixels(ctx, st, comps, w, h) {
+  const N = pdfName, f = st.dict.lookup(N('Filter')), filters = f instanceof PDFLib.PDFArray ? f.asArray() : f ? [f] : [];
+  if (filters.length > 1 || (filters[0] && filters[0] !== N('FlateDecode'))) return null;
+  let d = filters.length ? await inflate(st.contents) : st.contents;
+  let parms = st.dict.lookup(N('DecodeParms')); if (parms instanceof PDFLib.PDFArray) parms = parms.lookup(0);
+  const pred = parms?.lookup?.(N('Predictor'))?.asNumber() || 1, row = w * comps;
+  if (pred >= 10) {
+    if (d.length < (row + 1) * h) return null;
+    const o = new Uint8Array(row * h);
+    for (let y = 0; y < h; y++) {
+      const t = d[y * (row + 1)], s = y * (row + 1) + 1, p = y * row;
+      for (let x = 0; x < row; x++) {
+        const a = x >= comps ? o[p + x - comps] : 0, b = y ? o[p + x - row] : 0, c = x >= comps && y ? o[p + x - row - comps] : 0;
+        let v = 0;
+        if (t === 1) v = a; else if (t === 2) v = b; else if (t === 3) v = (a + b) >> 1;
+        else if (t === 4) { const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c); v = pa <= pb && pa <= pc ? a : pb <= pc ? b : c; }
+        o[p + x] = d[s + x] + v;
+      }
+    }
+    d = o;
+  } else if (pred === 2) { d = d.slice(); for (let y = 0; y < h; y++) for (let x = comps; x < row; x++) d[y * row + x] += d[y * row + x - comps]; }
+  return d.length >= row * h ? d : null;
+}
+// OffscreenCanvas 存 JPEG 不用等瀏覽器有空檔，比一般畫布快很多
+function newCanvas(w, h) {
+  w = Math.max(1, Math.round(w)); h = Math.max(1, Math.round(h));
+  if (window.OffscreenCanvas?.prototype.convertToBlob) return new OffscreenCanvas(w, h);
+  const c = document.createElement('canvas'); c.width = w; c.height = h; return c;
+}
+const jpegOf = async (c, q) => c.convertToBlob ? new Uint8Array(await (await c.convertToBlob({ type: 'image/jpeg', quality: q })).arrayBuffer()) : canvasToBytes(c, 'image/jpeg', q);
+const breathe = () => new Promise(r => setTimeout(r, 0)); // 讓畫面更新進度；切到別的分頁也不會停
+const dropCanvas = c => { c.width = c.height = 0; };
+function shrinkTo(src, w, h) {
+  const c = newCanvas(w, h), g = c.getContext('2d', { willReadFrequently: true });
+  g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, c.width, c.height);
+  return c;
+}
+// 解出圖片：color 是畫布或點陣圖，alpha 是透明度的像素。格式特殊就回傳 null，保持原樣
+async function readPdfImage(ctx, st) {
+  const N = pdfName, d = st.dict, num = k => d.lookup(N(k))?.asNumber?.() || 0, w = num('Width'), h = num('Height');
+  if (w * h < 40000 || w * h > 150e6 || d.lookup(N('ImageMask')) || d.has(N('Mask')) || d.has(N('Decode'))) return null;
+  const bpc = num('BitsPerComponent') || 8; if (bpc !== 8) return null;
+  let f = d.lookup(N('Filter')); if (f instanceof PDFLib.PDFArray) f = f.size() === 1 ? f.lookup(0) : null;
+  let color;
+  if (f === N('DCTDecode')) {
+    const cs = d.has(N('ColorSpace')) ? csComps(ctx, d.get(N('ColorSpace'))) : 3, { blob, comps } = bareJpeg(st.contents);
+    if (d.has(N('DecodeParms')) || !comps || comps !== cs) return null;
+    color = await createImageBitmap(blob, { colorSpaceConversion: 'none' });
+  } else {
+    let cs = d.lookup(N('ColorSpace')), comps = csComps(ctx, cs), pal = null, pc = 0;
+    if (cs instanceof PDFLib.PDFArray && cs.lookup(0) === N('Indexed')) {
+      pc = csComps(ctx, cs.get(1)); const t = cs.lookup(3); if (!pc) return null;
+      pal = t instanceof PDFLib.PDFRawStream ? PDFLib.decodePDFRawStream(t).decode() : t.asBytes(); comps = 1;
+    }
+    const px = comps && await rawPixels(ctx, st, comps, w, h); if (!px) return null;
+    const c = newCanvas(w, h), g = c.getContext('2d'), im = g.createImageData(w, h), o = im.data, n = pal ? pc : comps;
+    for (let i = 0, j = 0; i < w * h; i++, j += 4) {
+      const p = pal ? px[i] * pc : i * comps, s = pal || px;
+      o[j] = s[p]; o[j + 1] = s[p + (n === 3 ? 1 : 0)]; o[j + 2] = s[p + (n === 3 ? 2 : 0)]; o[j + 3] = 255;
+    }
+    g.putImageData(im, 0, 0); color = c;
+  }
+  let alpha = null;
+  const sm = d.lookup(N('SMask'));
+  if (sm) {
+    const sd = sm.dict, mw = sd.lookup(N('Width')).asNumber(), mh = sd.lookup(N('Height')).asNumber();
+    if (sd.has(N('Matte')) || sd.has(N('Decode')) || (sd.lookup(N('BitsPerComponent'))?.asNumber() || 8) !== 8) return null;
+    const px = await rawPixels(ctx, sm, 1, mw, mh); if (!px) return null;
+    if (!px.every(v => v === 255)) {
+      alpha = newCanvas(mw, mh); const g = alpha.getContext('2d'), im = g.createImageData(mw, mh);
+      for (let i = 0; i < mw * mh; i++) im.data[i * 4 + 3] = px[i];
+      g.putImageData(im, 0, 0);
+    }
+  }
+  return { w, h, color, alpha };
+}
+// 依畫質重新壓縮一張圖，回傳要換掉的內容；沒有變小就回傳 null
+async function shrinkImage(ctx, st, inch, tier) {
+  const N = pdfName, img = await readPdfImage(ctx, st); if (!img) return null;
+  const k = Math.min(1, inch * tier.dpi / Math.max(img.w, img.h)), W = Math.max(1, Math.round(img.w * k)), H = Math.max(1, Math.round(img.h * k));
+  const hasMask = st.dict.has(N('SMask')), before = st.contents.length + (hasMask ? st.dict.lookup(N('SMask')).contents.length : 0);
+  const make = (cs, filter, bytes, mask) => {
+    const d = ctx.obj({ Type: 'XObject', Subtype: 'Image', Width: W, Height: H, ColorSpace: cs, BitsPerComponent: 8, Filter: filter });
+    // 原本的色彩描述檔繼續用，灰階圖存成彩色 JPEG 時才換掉
+    const old = st.dict.get(N('ColorSpace')); if (cs === 'DeviceRGB' && old && csComps(ctx, old) === 3) d.set(N('ColorSpace'), old);
+    for (const key of ['Interpolate', 'Intent', 'OC']) if (st.dict.has(N(key))) d.set(N(key), st.dict.get(N(key)));
+    if (mask) d.set(N('SMask'), mask);
+    return PDFLib.PDFRawStream.of(d, bytes);
+  };
+  let c = shrinkTo(img.color, W, H);
+  img.color.close ? img.color.close() : dropCanvas(img.color);
+  try {
+    if (!img.alpha) {
+      const jpg = await jpegOf(c, tier.q);
+      return jpg.length < before * .95 ? { stream: make('DeviceRGB', 'DCTDecode', jpg) } : null;
+    }
+    // 透明圖層（手寫筆跡常見）：透明處先用鄰近的顏色補滿，筆跡邊緣才不會變黑
+    const g = c.getContext('2d'); g.globalCompositeOperation = 'destination-in'; g.imageSmoothingQuality = 'high'; g.drawImage(img.alpha, 0, 0, W, H); dropCanvas(img.alpha);
+    const a = g.getImageData(0, 0, W, H).data, mask = new Uint8Array(W * H); for (let i = 0; i < mask.length; i++) mask[i] = a[i * 4 + 3];
+    const full = newCanvas(W, H), fg = full.getContext('2d', { willReadFrequently: true }); fg.fillStyle = '#fff'; fg.fillRect(0, 0, W, H); fg.imageSmoothingQuality = 'high';
+    for (const s of [32, 16, 8, 4, 2]) { const t = shrinkTo(c, W / s, H / s); for (let r = 0; r < 3; r++) fg.drawImage(t, 0, 0, W, H); dropCanvas(t); }
+    for (let r = 0; r < 3; r++) fg.drawImage(c, 0, 0);
+    const flat = new Uint8Array(W * H * 3); for (let i = 0; i < mask.length; i++) if (mask[i]) { flat[i * 3] = a[i * 4]; flat[i * 3 + 1] = a[i * 4 + 1]; flat[i * 3 + 2] = a[i * 4 + 2]; }
+    const zm = await deflate(mask), zf = await deflate(flat), jpg = await jpegOf(full, Math.max(.75, tier.q)); dropCanvas(full);
+    const lossless = zf.length < jpg.length * 1.2, body = lossless ? zf : jpg;
+    if (body.length + zm.length >= before * .95) return null;
+    const maskRef = ctx.nextRef();
+    return { stream: make('DeviceRGB', lossless ? 'FlateDecode' : 'DCTDecode', body, maskRef), extra: [maskRef, make('DeviceGray', 'FlateDecode', zm)] };
+  } finally { dropCanvas(c); }
+}
+
+/* ---------- 壓一份 ---------- */
+// pv：zipPrepare 的結果；idx：這一份的頁碼（從 0 開始）；doc：pdf.js 文件，轉圖片時用
+async function zipPart(pv, idx, parts, target, doc, report) {
+  const { PDFName, PDFRef, PDFDict, PDFArray, PDFRawStream } = PDFLib, N = PDFName.of, { ctx, lib } = pv;
+  const all = new Set(pv.refs), kept = idx.map(i => pv.refs[i]), skip = new Set(all); kept.forEach(r => skip.delete(r));
+  // 組出只有這幾頁的 PDF；swap 是要換掉的物件
+  const build = async (swap, dropTags) => {
+    const map = new Map(pv.base), put = (r, o) => map.set(r, o), rootRef = ctx.trailerInfo.Root;
+    for (const [r, o] of swap) put(r, o);
+    const tree = ctx.obj({ Type: 'Pages', Count: kept.length, Kids: kept }); put(pv.root, tree);
+    for (const r of kept) { const n = map.get(r).clone(ctx); n.set(N('Parent'), pv.root); put(r, n); }
+    if (dropTags) { const cat = map.get(rootRef).clone(ctx); for (const k of ['StructTreeRoot', 'MarkInfo']) cat.delete(N(k)); put(rootRef, cat); }
+    const gone = new Set(), live = pdfReach(ctx, map, [rootRef, ctx.trailerInfo.Info].filter(Boolean), skip, gone);
+    for (const ref of gone) { put(ref, PDFLib.PDFNull); live.add(ref); } // 目錄或連結指到別份的頁面
+    const saved = ctx.indirectObjects;
+    ctx.indirectObjects = new Map([...map].filter(([r]) => live.has(r)));
+    try { return { bytes: await PDFLib.PDFStreamWriter.forContext(ctx, 2000).serializeToBuffer(), live, map }; }
+    finally { ctx.indirectObjects = saved; }
+  };
+  const first = await build(new Map(), parts > 1);
+  if (first.bytes.length <= target) return { bytes: first.bytes, ok: true, rastered: [], tier: 0 };
+
+  const images = [...first.live].filter(r => { const o = pv.base.get(r); return o instanceof PDFRawStream && o.dict.lookup(N('Subtype')) === N('Image') && o.contents.length > 6000; });
+  const masks = new Set(images.map(r => pv.base.get(r).dict.get(N('SMask'))).filter(Boolean));
+  const inch = Math.max(...idx.map(i => { const s = lib.getPages()[i].getSize(); return paperInch(s.width, s.height); }));
+  const imgCache = new Map(); // 同一種畫質只壓一次
+  const shrinkAll = async t => {
+    const key = t.dpi + '/' + t.q; if (imgCache.has(key)) return imgCache.get(key);
+    const swap = new Map(), list = images.filter(r => !masks.has(r));
+    for (const [i, r] of list.entries()) {
+      zipCheck(); report(`縮小圖片 ${i + 1}/${list.length}`, i / list.length);
+      try { const n = await shrinkImage(ctx, pv.base.get(r), inch, t); if (n) { swap.set(r, n.stream); if (n.extra) swap.set(...n.extra); } }
+      catch (e) { console.warn('這張圖片保持原樣', e); }
+      if (i % 3 === 0) await breathe();
+    }
+    imgCache.clear(); imgCache.set(key, swap); // 只留最近一次，省記憶體
+    return swap;
+  };
+  const drawPage = async (i, t) => {
+    const size = doc.info[i], page = lib.getPages()[i], node = pv.base.get(pv.refs[i]);
+    const px = paperInch(size.w, size.h) * t.page;
+    // 照頁面原本的方向畫，旋轉和裁切設定都不用改，連結位置也不會跑掉
+    const { canvas } = await renderToCanvas(doc, i, -page.getRotation().angle, (w, h) => px / Math.max(w, h), newCanvas(1, 1));
+    const jpg = await jpegOf(canvas, t.pq), W = canvas.width, H = canvas.height; dropCanvas(canvas);
+    (await doc.doc.getPage(i + 1)).cleanup();
+    return { i, node, jpg, W, H };
+  };
+  const imagePage = (r, swap) => {
+    const imgRef = ctx.nextRef(), cRef = ctx.nextRef(), b = lib.getPages()[r.i].getCropBox(), n = r.node.clone(ctx);
+    swap.set(imgRef, PDFRawStream.of(ctx.obj({ Type: 'XObject', Subtype: 'Image', Width: r.W, Height: r.H, ColorSpace: 'DeviceRGB', BitsPerComponent: 8, Filter: 'DCTDecode' }), r.jpg));
+    swap.set(cRef, PDFRawStream.of(ctx.obj({}), new TextEncoder().encode(`q ${b.width} 0 0 ${b.height} ${b.x} ${b.y} cm /P Do Q`)));
+    n.set(N('Contents'), cRef); n.set(N('Resources'), ctx.obj({ XObject: { P: imgRef } }));
+    for (const k of ['Group', 'StructParents', 'AA']) n.delete(N(k));
+    // 註解已經畫進圖片，只留可以點的連結
+    const an = n.lookup(N('Annots'));
+    if (an instanceof PDFArray) { const links = an.asArray().filter(x => { const d = ctx.lookup(x); return d instanceof PDFDict && d.lookup(N('Subtype')) === N('Link'); }); if (links.length) n.set(N('Annots'), ctx.obj(links)); else n.delete(N('Annots')); }
+    swap.set(pv.refs[r.i], n);
+  };
+  const run = async ti => {
+    const t = ZIP_TIERS[ti], swap = new Map(t.dpi ? await shrinkAll(t) : []);
+    let res = await build(swap, parts > 1), rastered = [];
+    if (!t.page || res.bytes.length <= target) return { bytes: res.bytes, ok: res.bytes.length <= target, rastered, tier: ti };
+    // 縮小圖片後每頁剩多大
+    const count = new Map(), per = idx.map(i => {
+      const node = res.map.get(pv.refs[i]).clone(ctx); node.delete(N('Parent'));
+      const s = pdfReach(ctx, res.map, [node], new Set([...all, pv.root])); for (const r of s) count.set(r, (count.get(r) || 0) + 1); return s;
+    });
+    const weigh = per.map((s, k) => { let w = 0; for (const r of s) w += objSize(res.map.get(r)) / count.get(r); return { i: idx[k], w }; }).sort((a, b) => b.w - a.w);
+    let left = res.bytes.length, size = left, best = null;
+    const drawn = [];
+    for (const [k, p] of weigh.entries()) {
+      zipCheck(); report(`頁面轉成圖片 ${k + 1}/${weigh.length}`, k / weigh.length);
+      if (p.w < 8000) break;
+      const r = await drawPage(p.i, t);
+      if (r.jpg.length < p.w * .92) { drawn.push(r); imagePage(r, swap); left -= p.w - r.jpg.length; }
+      if (left <= target * .99) {
+        best = await build(swap, true); size = best.bytes.length;
+        if (size <= target) break;
+        left = size;
+      }
+    }
+    if (!best || size > target) best = await build(swap, true);
+    rastered = drawn.map(r => r.i).sort((a, b) => a - b);
+    return { bytes: best.bytes, ok: best.bytes.length <= target, rastered, tier: ti };
+  };
+  // 先拿幾張圖、幾頁試壓，估出該從哪一種畫質開始，不用每種都整份跑一次
+  const spread = (list, n) => list.length <= n ? list : Array.from({ length: n }, (_, i) => list[Math.floor((i + .5) * list.length / n)]);
+  const bytesOf = r => { const m = pv.base.get(r).dict.lookup(N('SMask')); return pv.base.get(r).contents.length + (m ? m.contents.length : 0); };
+  const colors = images.filter(r => !masks.has(r)).sort((a, b) => bytesOf(b) - bytesOf(a)), imgTotal = colors.reduce((a, r) => a + bytesOf(r), 0);
+  const probe = spread(colors, 5), probeSize = probe.reduce((a, r) => a + bytesOf(r), 0), probePages = spread(idx, 4);
+  const estimate = async t => {
+    if (t.page) {
+      let sum = 0; for (const i of probePages) sum += (await drawPage(i, t)).jpg.length;
+      const avg = sum / probePages.length + 600; return idx.reduce((a, i) => a + Math.min(pv.weights[i], avg), 0);
+    }
+    if (!probeSize) return Infinity;
+    let sum = 0;
+    for (const r of probe) { let n = null; try { n = await shrinkImage(ctx, pv.base.get(r), inch, t); } catch { /* 保持原樣 */ } sum += n ? n.stream.contents.length + (n.extra ? n.extra[1].contents.length : 0) : bytesOf(r); }
+    return first.bytes.length - imgTotal * (1 - sum / probeSize);
+  };
+  const last = ZIP_TIERS.length - 1;
+  let ti = 1, smallest = null;
+  for (; ti < last; ti++) { zipCheck(); report('估計要壓到什麼程度', 0); if (await estimate(ZIP_TIERS[ti]) <= target * .99) break; await breathe(); }
+  for (; ti <= last; ti++) {
+    const r = await run(ti); if (r.ok) return r;
+    if (!smallest || r.bytes.length < smallest.bytes.length) smallest = r;
+  }
+  return (smallest.bytes.length < first.bytes.length ? smallest : { bytes: first.bytes, ok: false, rastered: [], tier: 0 });
+}
+
+/* ---------- 畫面 ---------- */
+const zipTarget = () => { const v = $('#zipSize').value; return (v === 'custom' ? +$('#zipCustom').value : +v) * 1e6; }; // 用 1 MB = 100 萬位元組，兩種算法的上限都過得了
+const zipParts = () => Math.max(1, Math.floor(+$('#zipN').value) || 1);
+const fmtMB = b => (b / 1e6 < 10 ? (b / 1e6).toFixed(1) : Math.round(b / 1e5) / 10) + ' MB';
+const pageSpan = (a, b) => a === b ? `第 ${a + 1} 頁` : `第 ${a + 1}–${b + 1} 頁`;
+function zipNote(o) {
+  const what = o.tier === 0 ? '內容沒有變動' : o.rastered.length === 0 ? '只縮小圖片，文字和筆跡都保留'
+    : o.rastered.length === o.pages ? '全部轉成圖片，文字不能選取' : `其中 ${o.rastered.length} 頁轉成圖片，那幾頁的文字不能選取`;
+  return `${pageSpan(o.from, o.to)}・${fmtMB(o.blob.size)}・${what}`;
+}
+function renderZip() {
+  const f = Z.file, t = zipTarget(), n = zipParts();
+  $('#zipFile').innerHTML = f ? `<li><div class="info"><div class="name" title="${esc(f.name)}">${esc(f.name)}</div><div class="meta">${f.bytes ? fmtMB(f.bytes.length) + `・${f.doc.numPages} 頁` : '讀取中…'}</div></div><button class="mini del" data-act="del" title="移除" aria-label="移除"${Z.running ? ' disabled' : ''}>${ic('x')}</button></li>` : '';
+  $('#zipCustomField').hidden = $('#zipSize').value !== 'custom';
+  $('#zipHint').textContent = !(t > 0) ? '請輸入目標大小。' : n > 1 ? `會照頁碼順序拆成 ${n} 個檔案，每一個都不超過 ${fmtMB(t)}，合計最多 ${fmtMB(t * n)}。` : `壓成 1 個檔案，不超過 ${fmtMB(t)}。`;
+  $('#zipUse').hidden = !S.pages.length || Z.running;
+  $('#zipGo').disabled = !f?.bytes || !(t > 0);
+  $('#zipGo').hidden = Z.running; $('#zipCancel').hidden = $('#zipProg').hidden = !Z.running;
+  for (const id of ['#zipSize', '#zipCustom', '#zipN']) $(id).disabled = Z.running;
+  $('#zipAdd').setAttribute('aria-disabled', Z.running);
+  const done = Z.out.length > 0, bad = Z.out.filter(o => !o.ok);
+  $('#zipResult').hidden = !done;
+  if (!done) return;
+  $('#zipSum').textContent = `原本 ${fmtMB(f.bytes.length)} → 現在 ${Z.out.length > 1 ? `共 ${fmtMB(Z.out.reduce((a, o) => a + o.blob.size, 0))}，分成 ${Z.out.length} 份` : fmtMB(Z.out[0].blob.size)}`;
+  $('#zipList').innerHTML = Z.out.map((o, i) => `<li class="${o.ok ? 'done' : 'bad'}" data-i="${i}"><div class="info"><div class="name" title="${esc(o.name)}">${esc(o.name)}</div><div class="meta">${zipNote(o)}</div></div><button class="mini" data-act="save" title="下載這一份" aria-label="下載 ${esc(o.name)}">${ic('download')}</button></li>`).join('');
+  $('#zipBad').hidden = !bad.length;
+  if (bad.length) {
+    $('#zipBadText').textContent = `壓不到 ${fmtMB(Z.target)}。${Z.out.length > 1 ? `有 ${bad.length} 份超過，最大的` : ''}已經是還看得清楚的最小大小（${fmtMB(Math.max(...bad.map(o => o.blob.size)))}），再壓手寫字會糊掉。` + (Z.need ? `拆成 ${Z.need} 份就有機會放得進去。` : '請把目標調大一點。') + '檔案沒有自動下載，要的話可以按右邊的按鈕。';
+    $('#zipMore').hidden = !Z.need; $('#zipMore').textContent = `改成拆 ${Z.need} 份再壓一次`;
+  }
+}
+const zipReset = () => { Z.out = []; Z.need = 0; renderZip(); };
+async function zipLoad(name, bytes) {
+  Z.file?.doc.destroy?.(); Z.file = { name, bytes: null, doc: {} }; zipReset();
+  const mine = Z.file;
+  try {
+    const opened = await openPdf(name, bytes);
+    if (!opened || Z.file !== mine) { opened?.doc.destroy(); if (Z.file === mine) Z.file = null; return; }
+    Object.assign(mine, { bytes, doc: opened.doc, password: opened.password });
+  } catch (e) { if (Z.file === mine) Z.file = null; toast(`無法讀取「${name}」：${e.message}`, 'error', 5000); }
+  finally { busy.hide(); renderZip(); }
+}
+async function zipAddFile(list) {
+  if (Z.running) { toast('壓縮中，完成後再換檔案', 'warn'); return; }
+  const f = [...list].find(isPdfFile); if (!f) { toast('這裡只能壓縮 PDF', 'warn'); return; }
+  if (list.length > 1) toast('一次壓縮一個檔案。要合在一起的話，先到「PDF 工具」合併', 'warn', 5000);
+  try { await libsReady; } catch { toast('元件庫尚未載入，無法處理檔案', 'error'); return; }
+  await zipLoad(f.name, new Uint8Array(await f.arrayBuffer()));
+}
+async function zipRun() {
+  if (Z.running || !Z.file?.bytes || !(zipTarget() > 0)) return;
+  const f = Z.file, target = Z.target = zipTarget(), n = Math.min(zipParts(), f.doc.numPages);
+  if (n < zipParts()) { $('#zipN').value = n; toast(`只有 ${n} 頁，最多拆成 ${n} 份`, 'warn'); }
+  Z.running = true; Z.stop = false; Z.out = []; Z.need = 0; $('#zipBar').style.width = '0'; $('#zipProgText').textContent = '讀取 PDF…'; renderZip();
+  let lock = null; // 手機螢幕關掉會讓壓縮暫停
+  const keepOn = async () => { if (Z.running && document.visibilityState === 'visible') try { lock = await navigator.wakeLock.request('screen'); } catch { /* 不支援就算了 */ } };
+  document.addEventListener('visibilitychange', keepOn); await keepOn();
+  const out = [];
+  try {
+    await breathe();
+    const { lib } = await openLib(f.bytes, f.password);
+    if (!lib) throw new Error('這個 PDF 的結構無法讀取，不能壓縮');
+    const pv = await zipPrepare(lib), info = [];
+    for (let i = 1; i <= f.doc.numPages; i++) { const v = (await f.doc.getPage(i)).getViewport({ scale: 1 }); info.push({ w: v.width, h: v.height }); }
+    const groups = zipSplit(pv.weights, n), base = f.name.replace(/\.pdf$/i, '').replace(/[\\/:*?"<>|]+/g, '_');
+    for (const [k, g] of groups.entries()) {
+      zipCheck();
+      const head = n > 1 ? `第 ${k + 1}/${n} 份：` : '';
+      const r = await zipPart(pv, g, n, target, { doc: f.doc, info }, (text, p) => { $('#zipProgText').textContent = head + text; $('#zipBar').style.width = (k + p) / n * 100 + '%'; });
+      const from = g[0], to = g.at(-1);
+      out.push({ ...r, bytes: null, from, to, pages: g.length, blob: new Blob([r.bytes], { type: 'application/pdf' }), name: n > 1 ? `${base}_${k + 1}-${n}_第${from === to ? from + 1 : `${from + 1}-${to + 1}`}頁.pdf` : `${base}_壓縮.pdf` });
+    }
+    Z.out = out;
+    if (out.some(o => !o.ok)) { const need = Math.ceil(out.reduce((a, o) => a + Math.max(o.blob.size, 1), 0) / target * 1.08); if (need > n && need <= f.doc.numPages) Z.need = need; toast('壓不到指定的大小，請看下面的說明', 'warn', 5000); }
+    else { zipSaveAll(); toast(n > 1 ? `完成，${n} 份已開始下載` : '完成，已開始下載', 'ok'); }
+  } catch (e) {
+    if (Z.stop) toast('已取消壓縮'); else { console.error(e); toast('壓縮失敗：' + (e?.message || e), 'error', 6000); }
+  } finally {
+    Z.running = false; document.removeEventListener('visibilitychange', keepOn); lock?.release().catch(() => {}); renderZip();
+    if (Z.out.length && zipOpen()) $('#zipResult').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+}
+async function zipSaveAll() { for (const o of [...Z.out]) { downloadBlob(o.blob, o.name); await new Promise(r => setTimeout(r, 600)); } } // 連續下載要隔一下，瀏覽器才不會漏掉
+$('#zipAdd').onclick = () => { if (!Z.running) $('#zipInput').click(); };
+$('#zipAdd').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#zipAdd').click(); } };
+$('#zipInput').onchange = e => { const l = [...e.target.files]; e.target.value = ''; if (l.length) zipAddFile(l); };
+$('#zipUse').onclick = async () => {
+  const blob = await exportPdf(S.pages, null, '整理頁面');
+  if (blob) await zipLoad(outBaseName() + '.pdf', new Uint8Array(await blob.arrayBuffer()));
+};
+$('#zipFile').onclick = e => { if (e.target.closest('[data-act="del"]') && !Z.running) { Z.file.doc.destroy?.(); Z.file = null; zipReset(); } };
+$('#zipList').onclick = e => { const b = e.target.closest('[data-act="save"]'); if (b) { const o = Z.out[+b.closest('li').dataset.i]; downloadBlob(o.blob, o.name); } };
+for (const id of ['#zipSize', '#zipCustom', '#zipN']) $(id).oninput = zipReset;
+$('#zipGo').onclick = zipRun;
+$('#zipCancel').onclick = () => { Z.stop = true; $('#zipProgText').textContent = '取消中…'; };
+$('#zipMore').onclick = () => { $('#zipN').value = Z.need; zipRun(); };
 
 /* ============================================================
  *  事件綁定
@@ -2848,8 +3355,9 @@ addEventListener('drop', e => {
   // PDF 和圖片放進 PDF 工具，影片和音檔放進轉檔，需要時自動切換
   const isDoc = f => isPdfFile(f) || isImageFile(f);
   const media = files.filter(f => audOpen() ? !isDoc(f) : isMediaFile(f)), docs = files.filter(f => !media.includes(f));
-  if (docs.length) { setMode(false); addFiles(docs); }
-  if (media.length) { setMode(true); audAddFiles(media); }
+  if (zipOpen() && docs.length && docs.every(isPdfFile)) zipAddFile(docs);
+  else if (docs.length) { setMode('pdf'); addFiles(docs); }
+  if (media.length) { setMode('audio'); audAddFiles(media); }
 });
 // 貼上截圖
 addEventListener('paste', e => {
@@ -2857,7 +3365,7 @@ addEventListener('paste', e => {
   const files = [...(e.clipboardData?.files || [])];
   if (files.length) {
     e.preventDefault();
-    if (audOpen()) setMode(false);
+    if (audOpen() || zipOpen()) setMode('pdf');
     (layOpen() ? layAddFiles : addFiles)(files.map((f, i) => f.name && f.name !== 'image.png' ? f : new File([f], `貼上的圖片${files.length > 1 ? '_' + (i + 1) : ''}.${(f.type.split('/')[1] || 'png')}`, { type: f.type })));
   }
 });
@@ -2888,14 +3396,14 @@ addEventListener('keydown', e => {
     }
     return;
   }
-  if (typing || audOpen() || $('.overlay.show')) return;
+  if (typing || audOpen() || zipOpen() || $('.overlay.show')) return;
   if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
   else if (mod && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) { e.preventDefault(); redo(); }
   else if (mod && e.key.toLowerCase() === 'a' && S.pages.length && S.view === 'pages') { e.preventDefault(); selectBy('all'); }
   else if ((e.key === 'Delete' || e.key === 'Backspace') && S.selected.size) { e.preventDefault(); deletePages(selectedIds()); }
   else if (e.key.toLowerCase() === 'r' && !mod && S.selected.size) rotatePages(selectedIds(), e.shiftKey ? -90 : 90);
 });
-addEventListener('beforeunload', e => { if (S.pages.length || L.items.length || A.running) { e.preventDefault(); e.returnValue = ''; } });
+addEventListener('beforeunload', e => { if (S.pages.length || L.items.length || A.running || Z.running) { e.preventDefault(); e.returnValue = ''; } });
 
 render();
 </script>
